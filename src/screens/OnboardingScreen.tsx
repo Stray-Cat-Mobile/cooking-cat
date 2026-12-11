@@ -1,23 +1,50 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
-import { CAT_CHEF_IMAGE, ONBOARDING_GOALS } from '../data/kitchenData';
+import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 
 export const OnboardingScreen: React.FC = () => {
-  const { settings, toggleGoal, completeOnboarding } = useApp();
+  const { settings, onboardingGoals, toggleGoal, completeOnboarding } = useApp();
+  const [isCompleting, setIsCompleting] = useState(false);
+
+  const selectedCount = settings.goals.length;
+  const hasGoals = selectedCount > 0;
+
+  const handleComplete = async () => {
+    if (isCompleting) return;
+    setIsCompleting(true);
+    try {
+      await completeOnboarding();
+    } finally {
+      setIsCompleting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col justify-between p-4 sm:p-6 max-w-[430px] lg:max-w-2xl mx-auto gap-6">
       {/* Onboarding Top Bar */}
       <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-6 h-2 rounded-full bg-light-primary dark:bg-dark-primary" />
-          <span className="w-2 h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest" />
+        <div
+          className="flex items-center gap-2"
+          aria-label={hasGoals ? `Bước 2/2: Đã chọn ${selectedCount} mục tiêu` : 'Bước 1/2: Chọn mục tiêu'}
+        >
+          <span className="w-6 h-2 rounded-full bg-light-primary dark:bg-dark-primary transition-all" />
+          <span
+            className={`h-2 rounded-full transition-all ${
+              hasGoals
+                ? 'w-6 bg-light-primary dark:bg-dark-primary'
+                : 'w-2.5 bg-light-surface-container-highest dark:bg-dark-surface-container-highest'
+            }`}
+          />
+          <span className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            {hasGoals ? `Đã chọn ${selectedCount} mục tiêu` : 'Chọn mục tiêu'}
+          </span>
         </div>
         <button
           type="button"
-          onClick={completeOnboarding}
-          className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary px-3 py-2 rounded-full min-h-[40px]"
+          disabled={isCompleting}
+          onClick={() => void handleComplete()}
+          className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary px-3 py-2 rounded-full min-h-[40px] disabled:opacity-50"
         >
           Bỏ qua
         </button>
@@ -44,18 +71,23 @@ export const OnboardingScreen: React.FC = () => {
 
         {/* Quick Goal Selector */}
         <section aria-label="Mục tiêu nấu ăn của bạn" className="flex flex-col gap-3">
-          <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
-            Bạn muốn bắt đầu từ đâu?
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
+              Bạn muốn bắt đầu từ đâu?
+            </h2>
+            <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+              {selectedCount}/{onboardingGoals.length}
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
-            {ONBOARDING_GOALS.map((goal) => {
+            {onboardingGoals.map((goal) => {
               const selected = settings.goals.includes(goal);
               return (
                 <button
                   key={goal}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => toggleGoal(goal)}
+                  onClick={() => void toggleGoal(goal)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
                     selected
                       ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm'
@@ -72,6 +104,11 @@ export const OnboardingScreen: React.FC = () => {
               );
             })}
           </div>
+          <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {hasGoals
+              ? 'Mèo đã ghi nhớ mục tiêu của bạn, có thể thay đổi bất kỳ lúc nào trong Cài đặt.'
+              : 'Chọn một hoặc nhiều mục tiêu phù hợp với nhịp bếp của bạn nhé.'}
+          </p>
         </section>
       </main>
 
@@ -79,13 +116,14 @@ export const OnboardingScreen: React.FC = () => {
       <footer className="flex flex-col gap-2 pt-2">
         <button
           type="button"
-          onClick={completeOnboarding}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-3.5 min-h-[48px] shadow-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container active:scale-[0.98] transition-transform font-label text-sm font-semibold"
+          disabled={isCompleting}
+          onClick={() => void handleComplete()}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-3.5 min-h-[48px] shadow-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container active:scale-[0.98] transition-transform font-label text-sm font-semibold disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
             skillet
           </span>
-          <span>Bắt đầu vào bếp</span>
+          <span>{isCompleting ? 'Đang lưu...' : 'Bắt đầu vào bếp'}</span>
         </button>
       </footer>
     </div>

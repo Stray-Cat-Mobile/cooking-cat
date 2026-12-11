@@ -12,3 +12,7 @@ output/
 ios/CookingCat.xcodeproj/
 ios/App/WebBundle/*
 !ios/App/WebBundle/.gitkeep
+/data/
+*.db
+*.db-wal
+*.db-shm

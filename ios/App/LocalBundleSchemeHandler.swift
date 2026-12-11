@@ -2,8 +2,8 @@ import Foundation
 import WebKit
 
 final class LocalBundleSchemeHandler: NSObject, WKURLSchemeHandler {
-    private static let offlineApiMessage =
-        #"{"error":"Mèo Bếp AI cần kết nối máy chủ backend. Các tính năng công thức, hẹn giờ, thực đơn và đi chợ vẫn chạy offline bình thường nhé!"}"#
+    private let taskLock = NSLock()
+    private var activeTasks = Set<ObjectIdentifier>()
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url else {
@@ -13,15 +13,50 @@ final class LocalBundleSchemeHandler: NSObject, WKURLSchemeHandler {
 
         let rawPath = url.path
 
-        if rawPath.hasPrefix("/api/") {
-            let data = Data(Self.offlineApiMessage.utf8)
+        if rawPath == "/api/health" {
+            let data = SQLiteDatabase.shared.healthCheckData()
             respond(
                 task: urlSchemeTask,
                 url: url,
-                statusCode: 503,
+                statusCode: 200,
                 mimeType: "application/json; charset=utf-8",
                 data: data
             )
+            return
+        }
+
+        if rawPath.hasPrefix("/api/") {
+            let taskKey = ObjectIdentifier(urlSchemeTask)
+            taskLock.lock()
+            activeTasks.insert(taskKey)
+            taskLock.unlock()
+
+            let method = urlSchemeTask.request.httpMethod ?? "GET"
+            let pathWithQuery: String
+            if let query = url.query, !query.isEmpty {
+                pathWithQuery = "\(rawPath)?\(query)"
+            } else {
+                pathWithQuery = rawPath
+            }
+            let bodyJson = urlSchemeTask.request.httpBody.flatMap { String(data: $0, encoding: .utf8) }
+
+            SQLiteDatabase.shared.handleRequest(method: method, path: pathWithQuery, bodyJson: bodyJson) { [weak self] status, jsonString in
+                DispatchQueue.main.async {
+                    guard let self = self else { return }
+                    self.taskLock.lock()
+                    let isActive = self.activeTasks.remove(taskKey) != nil
+                    self.taskLock.unlock()
+                    guard isActive else { return }
+
+                    self.respond(
+                        task: urlSchemeTask,
+                        url: url,
+                        statusCode: status,
+                        mimeType: "application/json; charset=utf-8",
+                        data: Data(jsonString.utf8)
+                    )
+                }
+            }
             return
         }
 
@@ -30,7 +65,7 @@ final class LocalBundleSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
 
-        var relativePath = rawPath
+        var relativePath = rawPath.removingPercentEncoding ?? rawPath
         while relativePath.hasPrefix("/") {
             relativePath.removeFirst()
         }
@@ -76,7 +111,10 @@ final class LocalBundleSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
-        // All responses are completed synchronously inside webView(_:start:)
+        let taskKey = ObjectIdentifier(urlSchemeTask)
+        taskLock.lock()
+        activeTasks.remove(taskKey)
+        taskLock.unlock()
     }
 
     private func respond(

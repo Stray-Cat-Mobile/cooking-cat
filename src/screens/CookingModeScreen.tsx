@@ -3,6 +3,7 @@ import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 import { playKitchenChime, speakVietnamese, stopSpeaking } from '../utils/audio';
+import { triggerHaptic } from '../utils/iosBridge';
 
 function formatTime(sec: number) {
   const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -17,29 +18,39 @@ export const CookingModeScreen: React.FC = () => {
     setActiveStepIndex,
     navigate,
     settings,
+    updateSettings,
     logCookedRecipe,
   } = useApp();
 
   const steps = activeRecipe.steps;
-  const step = steps[activeStepIndex] ?? steps[0];
+  const safeStepIndex = Math.min(Math.max(0, activeStepIndex), Math.max(0, steps.length - 1));
+  const step = steps[safeStepIndex] ?? steps[0];
+  const autoSpeak = settings.voiceEnabled;
 
-  const [autoSpeak, setAutoSpeak] = useState(false);
   const [remaining, setRemaining] = useState(step.seconds);
   const [running, setRunning] = useState(false);
   const [timerFinished, setTimerFinished] = useState(false);
   const [finishedDish, setFinishedDish] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
+
+  useEffect(() => {
+    setFinishedDish(false);
+  }, [activeRecipe.id]);
 
   useEffect(() => {
     setRunning(false);
     setTimerFinished(false);
     setRemaining(step.seconds);
+  }, [activeRecipe.id, safeStepIndex, step.seconds]);
+
+  useEffect(() => {
     if (autoSpeak) {
-      speakVietnamese(`Bước ${activeStepIndex + 1}. ${step.title}. ${step.desc}`);
+      speakVietnamese(`Bước ${safeStepIndex + 1}. ${step.title}. ${step.desc}`);
     }
     return () => {
       stopSpeaking();
     };
-  }, [activeStepIndex, step, autoSpeak]);
+  }, [safeStepIndex, step, autoSpeak]);
 
   useEffect(() => {
     if (!running) return;
@@ -48,6 +59,7 @@ export const CookingModeScreen: React.FC = () => {
         if (prev <= 1) {
           setRunning(false);
           setTimerFinished(true);
+          triggerHaptic('success');
           if (settings.timerSound) {
             playKitchenChime();
           }
@@ -60,6 +72,7 @@ export const CookingModeScreen: React.FC = () => {
   }, [running, settings.timerSound]);
 
   const handleToggleTimer = () => {
+    triggerHaptic('light');
     if (timerFinished) {
       setRemaining(step.seconds);
       setTimerFinished(false);
@@ -69,28 +82,45 @@ export const CookingModeScreen: React.FC = () => {
     setRunning((r) => !r);
   };
 
-  const handleNext = () => {
-    if (activeStepIndex < steps.length - 1) {
-      setActiveStepIndex(activeStepIndex + 1);
-    } else if (!finishedDish) {
-      setFinishedDish(true);
-      logCookedRecipe(activeRecipe.id);
-    } else {
+  const handleToggleAutoSpeak = () => {
+    triggerHaptic('light');
+    const next = !autoSpeak;
+    if (!next) {
+      stopSpeaking();
+    }
+    void updateSettings({ voiceEnabled: next });
+  };
+
+  const handleNext = async () => {
+    if (safeStepIndex < steps.length - 1) {
+      triggerHaptic('light');
+      setActiveStepIndex(safeStepIndex + 1);
+    } else if (!finishedDish && !isCompleting) {
+      setIsCompleting(true);
+      try {
+        await logCookedRecipe(activeRecipe.id);
+        triggerHaptic('success');
+        setFinishedDish(true);
+      } finally {
+        setIsCompleting(false);
+      }
+    } else if (finishedDish) {
+      triggerHaptic('light');
       navigate('journal');
     }
   };
 
-  const progressPct = Math.round(((activeStepIndex + 1) / steps.length) * 100);
+  const progressPct = Math.round(((safeStepIndex + 1) / steps.length) * 100);
 
   return (
-    <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col justify-between p-4 sm:p-6 max-w-[430px] lg:max-w-3xl mx-auto gap-5">
+    <div className="min-h-[100dvh] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 max-w-[430px] mx-auto gap-5">
       {/* Focused Task Flow Header */}
       <header className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => navigate('recipe', { recipeId: activeRecipe.id })}
           aria-label="Thoát chế độ nấu"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform"
+          className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform"
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
@@ -100,7 +130,7 @@ export const CookingModeScreen: React.FC = () => {
             {activeRecipe.title}
           </span>
           <span className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface tabular-nums">
-            Bước {activeStepIndex + 1} / {steps.length}
+            Bước {safeStepIndex + 1} / {steps.length}
           </span>
         </div>
 
@@ -108,7 +138,7 @@ export const CookingModeScreen: React.FC = () => {
           type="button"
           onClick={() => navigate('ai')}
           aria-label="Mở Trợ lý Mèo AI"
-          className="w-10 h-10 rounded-full bg-sakura-petal flex items-center justify-center text-light-primary shadow-sm hover:opacity-90 active:scale-95 transition-transform"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-sakura-petal flex items-center justify-center text-light-primary shadow-sm hover:opacity-90 active:scale-95 transition-transform"
         >
           <span className="material-symbols-outlined text-[20px] material-symbols-filled">
             pets
@@ -150,7 +180,7 @@ export const CookingModeScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() =>
-                  speakVietnamese(`Bước ${activeStepIndex + 1}. ${step.title}. ${step.desc}`)
+                  speakVietnamese(`Bước ${safeStepIndex + 1}. ${step.title}. ${step.desc}`)
                 }
                 className="inline-flex items-center gap-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] shadow-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap"
               >
@@ -163,7 +193,7 @@ export const CookingModeScreen: React.FC = () => {
               <button
                 type="button"
                 aria-pressed={autoSpeak}
-                onClick={() => setAutoSpeak((v) => !v)}
+                onClick={handleToggleAutoSpeak}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 min-h-[40px] transition-colors font-label text-xs font-semibold whitespace-nowrap ${
                   autoSpeak
                     ? 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary'
@@ -252,13 +282,16 @@ export const CookingModeScreen: React.FC = () => {
       </main>
 
       {/* Bottom Step Controls */}
-      <footer className="grid grid-cols-2 gap-3 pt-1">
+      <footer className="grid grid-cols-2 gap-3 pt-1 pb-[env(safe-area-inset-bottom)]">
         <button
           type="button"
-          disabled={activeStepIndex === 0}
-          onClick={() => setActiveStepIndex(Math.max(0, activeStepIndex - 1))}
+          disabled={safeStepIndex === 0}
+          onClick={() => {
+            triggerHaptic('light');
+            setActiveStepIndex(Math.max(0, safeStepIndex - 1));
+          }}
           className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3.5 min-h-[48px] font-label text-sm font-semibold transition-transform ${
-            activeStepIndex === 0
+            safeStepIndex === 0
               ? 'bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed opacity-60'
               : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-variant active:scale-95'
           }`}
@@ -271,22 +304,25 @@ export const CookingModeScreen: React.FC = () => {
 
         <button
           type="button"
-          onClick={handleNext}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3.5 min-h-[48px] shadow-sm active:scale-95 transition-all font-label text-sm font-semibold ${
+          disabled={isCompleting}
+          onClick={() => void handleNext()}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-3.5 min-h-[48px] shadow-sm active:scale-95 transition-all font-label text-sm font-semibold disabled:opacity-70 ${
             finishedDish
               ? 'bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary'
               : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container'
           }`}
         >
           <span>
-            {finishedDish
-              ? 'Xem nhật ký!'
-              : activeStepIndex === steps.length - 1
-                ? 'Hoàn thành'
-                : 'Bước tiếp theo'}
+            {isCompleting
+              ? 'Đang lưu...'
+              : finishedDish
+                ? 'Xem nhật ký!'
+                : safeStepIndex === steps.length - 1
+                  ? 'Hoàn thành'
+                  : 'Bước tiếp theo'}
           </span>
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            {activeStepIndex === steps.length - 1 ? 'task_alt' : 'arrow_forward'}
+            {safeStepIndex === steps.length - 1 ? 'task_alt' : 'arrow_forward'}
           </span>
         </button>
       </footer>

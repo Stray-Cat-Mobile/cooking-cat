@@ -85,6 +85,7 @@ export interface JournalEntry {
   title: string;
   image: string;
   timeLabel: string;
+  cookedAt?: string;
   durationMinutes: number;
   ratingLabel: 'Ngon xuất sắc' | 'Vừa miệng';
   note: string;
@@ -108,6 +109,13 @@ export interface QuizQuestion {
   options: { label: string; isCorrect: boolean }[];
   correctFeedback: string;
   wrongFeedback: string;
+  selectedOptionIndex?: number | null;
+  answeredCorrect?: boolean;
+}
+
+export interface QuizState extends QuizQuestion {
+  selectedOptionIndex: number | null;
+  answeredCorrect: boolean;
 }
 
 export interface ChatMessage {
@@ -123,8 +131,73 @@ export interface UserSettings {
   userBio: string;
   darkMode: boolean;
   timerSound: boolean;
+  voiceEnabled?: boolean;
   defaultServings: 1 | 2 | 4;
   dailyReminderTime: string;
   goals: string[];
   hasCompletedOnboarding: boolean;
+  activeRecipeId?: string;
+  activeStepIndex?: number;
+  geminiApiKey?: string;
+}
+
+export interface ExtendedUserSettings extends UserSettings {
+  voiceEnabled: boolean;
+  activeRecipeId: string;
+  activeStepIndex: number;
+  geminiApiKey?: string;
+}
+
+export interface PeriodStats {
+  dishes: number;
+  minutes: number;
+  fastDishes: number;
+  fastSharePercent: number;
+  bars: number[];
+  barLabels: string[];
+  prevPeriodDiffPercent?: number | null;
+}
+
+export interface StatsSummary {
+  cookCounts: Record<string, number>;
+  totalCookedMonth: number;
+  totalCookedAll: number;
+  weeklyBarCounts: number[];
+  todayBarIndex: number;
+  streakDays: number;
+  savedMenusCount: number;
+  plannedMenusCount: number;
+  currentMonthLabel: string;
+  weeklyGoalTarget: number;
+  periods: {
+    week: PeriodStats;
+    month: PeriodStats;
+    all: PeriodStats;
+  };
+}
+
+export interface CookLogEntry {
+  id: string;
+  recipeId: string;
+  recipeTitle: string;
+  durationMinutes: number;
+  ratingLabel: 'Ngon xuất sắc' | 'Vừa miệng';
+  cookedAt: string;
+}
+
+export interface BootstrapResponse {
+  settings: ExtendedUserSettings;
+  onboardingGoals: string[];
+  recipes: Recipe[];
+  fridgeOptions: IngredientOption[];
+  selectedIngredients: string[];
+  favorites: string[];
+  shoppingItems: ShoppingItem[];
+  mealPlans: MealPlanEntry[];
+  journalEntries: JournalEntry[];
+  skills: SkillLesson[];
+  quizzes: QuizState[];
+  quizAnsweredCorrect: boolean;
+  stats: StatsSummary;
+  chatMessages: ChatMessage[];
 }

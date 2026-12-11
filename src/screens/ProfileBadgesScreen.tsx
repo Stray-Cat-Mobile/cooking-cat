@@ -1,31 +1,53 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutShell } from '../components/LayoutShell';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
-import { CAT_CHEF_IMAGE, RECIPES } from '../data/kitchenData';
+import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 
 export const ProfileBadgesScreen: React.FC = () => {
   const {
     settings,
-    totalCookedMonth,
-    savedMenusCount,
-    streakDays,
-    cookCounts,
-    weeklyBarCounts,
+    updateSettings,
+    recipes,
+    stats,
+    showToast,
     navigate,
   } = useApp();
 
-  const weekMealsCount = weeklyBarCounts.reduce((a, b) => a + b, 0);
-  const weeklyGoalPct = Math.min(100, Math.round((weekMealsCount / 5) * 100));
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [draftName, setDraftName] = useState(settings.userName);
+  const [draftTitle, setDraftTitle] = useState(settings.userTitle);
+  const [draftBio, setDraftBio] = useState(settings.userBio);
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  const badges = useMemo(
-    () => [
+  useEffect(() => {
+    if (!editingProfile) {
+      setDraftName(settings.userName);
+      setDraftTitle(settings.userTitle);
+      setDraftBio(settings.userBio);
+    }
+  }, [settings.userName, settings.userTitle, settings.userBio, editingProfile]);
+
+  const weekMealsCount = stats.periods.week.dishes;
+  const weeklyGoalTarget = Math.max(1, stats.weeklyGoalTarget);
+  const weeklyGoalPct = Math.min(100, Math.round((weekMealsCount / weeklyGoalTarget) * 100));
+
+  const badges = useMemo(() => {
+    const eggDishesCount = recipes
+      .filter((r) => r.categories.includes('trung') || r.requiredIngredients.includes('trung'))
+      .reduce((sum, r) => sum + (stats.cookCounts[r.id] ?? 0), 0);
+
+    const hasFastDishCooked =
+      stats.periods.all.fastDishes >= 1 ||
+      recipes.some((r) => r.durationMinutes <= 15 && (stats.cookCounts[r.id] ?? 0) >= 1);
+
+    return [
       {
         id: 'b-1',
         title: 'Mèo Chăm Chỉ',
         desc: 'Vào bếp 3 ngày liên tiếp',
         icon: 'pets',
-        unlocked: streakDays >= 3,
+        unlocked: stats.streakDays >= 3,
         bg: 'bg-sakura-petal',
         fg: 'text-light-primary',
       },
@@ -34,11 +56,7 @@ export const ProfileBadgesScreen: React.FC = () => {
         title: 'Vua Món Trứng',
         desc: 'Hoàn thành 5 món trứng',
         icon: 'egg_alt',
-        unlocked:
-          (cookCounts.tamagoyaki ?? 0) +
-            (cookCounts['tomato-egg'] ?? 0) +
-            (cookCounts['fried-rice'] ?? 0) >=
-          5,
+        unlocked: eggDishesCount >= 5,
         bg: 'bg-light-surface-container dark:bg-dark-surface-container',
         fg: 'text-warm-honey',
       },
@@ -47,7 +65,7 @@ export const ProfileBadgesScreen: React.FC = () => {
         title: 'Nấu Siêu Tốc',
         desc: 'Xong món dưới 15 phút',
         icon: 'bolt',
-        unlocked: totalCookedMonth >= 1,
+        unlocked: hasFastDishCooked,
         bg: 'bg-light-surface-container-low dark:bg-dark-surface-container-high',
         fg: 'text-light-tertiary dark:text-dark-tertiary',
       },
@@ -56,25 +74,44 @@ export const ProfileBadgesScreen: React.FC = () => {
         title: 'Mèo Thực Đơn',
         desc: 'Lưu 5 thực đơn trọn bữa',
         icon: 'restaurant_menu',
-        unlocked: savedMenusCount >= 5,
+        unlocked: stats.savedMenusCount >= 5,
         bg: 'bg-sakura-petal',
         fg: 'text-light-primary',
       },
-    ],
-    [streakDays, cookCounts, totalCookedMonth, savedMenusCount]
-  );
+    ];
+  }, [recipes, stats]);
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   const topDishes = useMemo(() => {
-    return [...RECIPES]
+    return [...recipes]
       .map((r) => ({
         recipe: r,
-        count: cookCounts[r.id] ?? r.defaultCookCount,
+        count: stats.cookCounts[r.id] ?? 0,
       }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 3);
-  }, [cookCounts]);
+  }, [recipes, stats.cookCounts]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = draftName.trim();
+    if (!trimmedName || savingProfile) return;
+    setSavingProfile(true);
+    try {
+      const updated = await updateSettings({
+        userName: trimmedName,
+        userTitle: draftTitle.trim() || settings.userTitle,
+        userBio: draftBio.trim() || settings.userBio,
+      });
+      if (updated) {
+        setEditingProfile(false);
+        showToast('Đã cập nhật hồ sơ đầu bếp!');
+      }
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   return (
     <LayoutShell
@@ -112,21 +149,92 @@ export const ProfileBadgesScreen: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigate('settings')}
-                aria-label="Mở cài đặt bếp"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container shrink-0"
-              >
-                <span className="material-symbols-outlined text-[20px]">settings</span>
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setEditingProfile((v) => !v)}
+                  aria-label="Chỉnh sửa hồ sơ"
+                  aria-expanded={editingProfile}
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary shadow-sm hover:bg-light-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[20px]">
+                    {editingProfile ? 'close' : 'edit'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('settings')}
+                  aria-label="Mở cài đặt bếp"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[20px]">settings</span>
+                </button>
+              </div>
             </div>
+
+            {editingProfile && (
+              <form
+                onSubmit={handleSaveProfile}
+                className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3.5 flex flex-col gap-3 border border-light-outline-variant/60 dark:border-dark-outline-variant/60"
+              >
+                <label className="flex flex-col gap-1 text-xs font-label font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  Tên đầu bếp
+                  <input
+                    type="text"
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    placeholder="Nhập tên của bạn"
+                    required
+                    className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs font-label font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  Danh hiệu
+                  <input
+                    type="text"
+                    value={draftTitle}
+                    onChange={(e) => setDraftTitle(e.target.value)}
+                    placeholder="Vd: Mèo Tập Sự"
+                    className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs font-label font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  Giới thiệu ngắn
+                  <textarea
+                    rows={2}
+                    value={draftBio}
+                    onChange={(e) => setDraftBio(e.target.value)}
+                    placeholder="Sở thích hoặc mục tiêu nấu ăn..."
+                    className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-sm"
+                  />
+                </label>
+
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingProfile(false)}
+                    className="rounded-full px-3.5 py-1.5 font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-xs font-semibold shadow-sm disabled:opacity-50"
+                  >
+                    {savingProfile ? 'Đang lưu...' : 'Lưu hồ sơ'}
+                  </button>
+                </div>
+              </form>
+            )}
 
             {/* 3 Glanceable Cooking Metrics */}
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
                 <span className="font-headline font-bold text-lg text-light-primary dark:text-dark-primary tabular-nums">
-                  {totalCookedMonth}
+                  {stats.totalCookedMonth}
                 </span>
                 <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Món đã nấu
@@ -134,7 +242,7 @@ export const ProfileBadgesScreen: React.FC = () => {
               </div>
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
                 <span className="font-headline font-bold text-lg text-light-secondary dark:text-dark-secondary tabular-nums">
-                  {savedMenusCount}
+                  {stats.savedMenusCount}
                 </span>
                 <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Thực đơn
@@ -142,7 +250,7 @@ export const ProfileBadgesScreen: React.FC = () => {
               </div>
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
                 <span className="font-headline font-bold text-lg text-light-tertiary dark:text-dark-tertiary tabular-nums">
-                  {streakDays} ngày
+                  {stats.streakDays} ngày
                 </span>
                 <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Chuỗi bếp
@@ -157,7 +265,7 @@ export const ProfileBadgesScreen: React.FC = () => {
                   Mục tiêu tuần này
                 </span>
                 <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
-                  {Math.min(weekMealsCount, 5)}/5 bữa
+                  {weekMealsCount}/{weeklyGoalTarget} bữa
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high overflow-hidden">
@@ -253,7 +361,7 @@ export const ProfileBadgesScreen: React.FC = () => {
                   Món nấu nhiều nhất
                 </h2>
                 <span className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Tháng 12
+                  {stats.currentMonthLabel}
                 </span>
               </div>
 

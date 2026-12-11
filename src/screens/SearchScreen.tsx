@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { LayoutShell } from '../components/LayoutShell';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
-import { RECIPES } from '../data/kitchenData';
 
 const CATEGORIES = [
   { id: 'all', label: 'Tất cả' },
@@ -12,24 +11,51 @@ const CATEGORIES = [
 ];
 
 export const SearchScreen: React.FC = () => {
-  const { navigate } = useApp();
+  const { navigate, recipes, favorites, toggleFavorite, selectedIngredients } = useApp();
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [readyOnly, setReadyOnly] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return RECIPES.filter((r) => {
-      const matchCat = activeCat === 'all' || r.categories.includes(activeCat);
-      const haystack = `${r.title} ${r.shortDesc} ${r.keywords}`.toLowerCase();
-      const matchQuery = !q || haystack.includes(q);
-      return matchCat && matchQuery;
-    });
-  }, [query, activeCat]);
+    const favSet = new Set(favorites);
+    const availableSet = new Set(selectedIngredients);
+
+    return recipes
+      .map((r) => {
+        const matched = r.requiredIngredients.filter((req) => availableSet.has(req)).length;
+        const total = r.requiredIngredients.length;
+        const isFav = favSet.has(r.id);
+        const isReady = total > 0 && matched === total;
+        return { recipe: r, matched, total, isFav, isReady };
+      })
+      .filter(({ recipe, isFav, isReady }) => {
+        const matchCat = activeCat === 'all' || recipe.categories.includes(activeCat);
+        const matchFav = !favoritesOnly || isFav;
+        const matchReady = !readyOnly || isReady;
+        const ingredientText = recipe.ingredients.map((ing) => ing.name).join(' ');
+        const haystack =
+          `${recipe.title} ${recipe.shortDesc} ${recipe.keywords} ${ingredientText}`.toLowerCase();
+        const matchQuery = !q || haystack.includes(q);
+        return matchCat && matchFav && matchReady && matchQuery;
+      });
+  }, [recipes, favorites, selectedIngredients, query, activeCat, favoritesOnly, readyOnly]);
+
+  const hasActiveFilter =
+    Boolean(query.trim()) || activeCat !== 'all' || favoritesOnly || readyOnly;
+
+  const resetFilters = () => {
+    setQuery('');
+    setActiveCat('all');
+    setFavoritesOnly(false);
+    setReadyOnly(false);
+  };
 
   return (
     <LayoutShell headerVariant="main" title="Bếp Mèo Sakura" subtitle="Tìm kiếm công thức">
       <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
-        {/* Search Input & Category Chips */}
+        {/* Search Input & Category / Attribute Chips */}
         <section aria-label="Tìm kiếm món ăn" className="flex flex-col gap-3">
           <h1 className="font-display font-extrabold text-[28px] leading-[34px] text-light-on-surface dark:text-dark-on-surface">
             Khám phá món dễ
@@ -68,6 +94,43 @@ export const SearchScreen: React.FC = () => {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
+                favoritesOnly
+                  ? 'bg-sakura-petal text-light-primary shadow-sm border border-light-primary/30'
+                  : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+              }`}
+            >
+              <span
+                className={`material-symbols-outlined text-[16px] ${
+                  favoritesOnly ? 'material-symbols-filled' : ''
+                }`}
+                aria-hidden="true"
+              >
+                favorite
+              </span>
+              <span>Yêu thích ({favorites.length})</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={readyOnly}
+              onClick={() => setReadyOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
+                readyOnly
+                  ? 'bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary shadow-sm'
+                  : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                inventory_2
+              </span>
+              <span>Đủ nguyên liệu</span>
+            </button>
           </div>
         </section>
 
@@ -75,7 +138,11 @@ export const SearchScreen: React.FC = () => {
         <section aria-label="Kết quả tìm kiếm" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
-              Gợi ý cho người mới
+              {favoritesOnly
+                ? 'Món bạn yêu thích'
+                : readyOnly
+                  ? 'Nấu ngay từ tủ lạnh'
+                  : 'Gợi ý cho người mới'}
             </h2>
             <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
               {filtered.length} món
@@ -84,38 +151,90 @@ export const SearchScreen: React.FC = () => {
 
           {filtered.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filtered.map((recipe) => (
-                <button
+              {filtered.map(({ recipe, matched, total, isFav, isReady }) => (
+                <div
                   key={recipe.id}
-                  type="button"
-                  onClick={() => navigate('recipe', { recipeId: recipe.id })}
-                  className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5 text-left"
+                  className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3"
                 >
-                  <SafeImage
-                    src={recipe.image}
-                    alt={recipe.title}
-                    className="w-16 h-16 rounded-2xl object-cover shrink-0"
-                  />
-                  <div className="flex flex-col gap-1 flex-1 min-w-0">
-                    <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
-                      {recipe.title}
-                    </h3>
-                    <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      {recipe.durationMinutes} phút · {recipe.steps.length} bước ·{' '}
-                      {recipe.difficulty}
-                    </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('recipe', { recipeId: recipe.id })}
+                    className="flex items-center gap-3.5 flex-1 min-w-0 text-left group"
+                  >
+                    <SafeImage
+                      src={recipe.image}
+                      alt={recipe.title}
+                      className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                    />
+                    <div className="flex flex-col gap-1 flex-1 min-w-0">
+                      <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors">
+                        {recipe.title}
+                      </h3>
+                      <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                        {recipe.durationMinutes} phút · {recipe.steps.length} bước ·{' '}
+                        {recipe.difficulty}
+                      </p>
+                      <span
+                        className={`font-label text-[11px] font-semibold tabular-nums ${
+                          isReady
+                            ? 'text-light-tertiary dark:text-dark-tertiary'
+                            : 'text-light-secondary dark:text-dark-secondary'
+                        }`}
+                      >
+                        {isReady
+                          ? `Đủ ${matched}/${total} nguyên liệu`
+                          : `Có ${matched}/${total} nguyên liệu`}
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void toggleFavorite(recipe.id)}
+                      aria-label={isFav ? `Bỏ thích ${recipe.title}` : `Thích ${recipe.title}`}
+                      aria-pressed={isFav}
+                      className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                        isFav
+                          ? 'text-light-primary dark:text-dark-primary bg-sakura-petal/60'
+                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container'
+                      }`}
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[19px] ${
+                          isFav ? 'material-symbols-filled' : ''
+                        }`}
+                      >
+                        favorite
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('recipe', { recipeId: recipe.id })}
+                      aria-label={`Xem chi tiết ${recipe.title}`}
+                      className="inline-flex items-center justify-center w-8 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+                    </button>
                   </div>
-                  <span className="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
-                    chevron_right
-                  </span>
-                </button>
+                </div>
               ))}
             </div>
           ) : (
-            <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center py-8 text-pretty">
-              Mèo chưa tìm thấy món này, bạn thử từ khóa khác như &ldquo;trứng&rdquo; hoặc
-              &ldquo;cơm&rdquo; nhé!
-            </p>
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <p className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Mèo chưa tìm thấy món phù hợp, bạn thử đổi bộ lọc hoặc từ khóa khác nhé!
+              </p>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-sakura-petal text-light-primary px-4 py-2 font-label text-xs font-semibold hover:opacity-90"
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
           )}
         </section>
       </main>

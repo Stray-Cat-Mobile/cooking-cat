@@ -1,4 +1,10 @@
+import { nativeSpeak, nativeStopSpeak } from './iosBridge';
+
 export function speakVietnamese(text: string): void {
+  if (!text.trim()) return;
+  if (nativeSpeak(text, { rate: 0.98, language: 'vi-VN' })) {
+    return;
+  }
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -17,6 +23,9 @@ export function speakVietnamese(text: string): void {
 }
 
 export function stopSpeaking(): void {
+  if (nativeStopSpeak()) {
+    return;
+  }
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();

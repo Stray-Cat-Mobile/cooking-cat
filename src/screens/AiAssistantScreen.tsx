@@ -4,6 +4,7 @@ import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 import { speakVietnamese, stopSpeaking } from '../utils/audio';
+import { triggerHaptic } from '../utils/iosBridge';
 
 const QUICK_PROMPTS = [
   'Thiếu hành lá thay bằng gì?',
@@ -38,20 +39,42 @@ interface SpeechRecognitionLike {
 export const AiAssistantScreen: React.FC = () => {
   const {
     activeRecipe,
-    activeStepIndex,
     fridgeOptions,
     selectedIngredients,
     chatMessages,
-    setChatMessages,
+    sendAiMessage,
+    clearAiMessages,
+    settings,
+    updateSettings,
+    showToast,
   } = useApp();
 
   const [input, setInput] = useState('');
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [statusText, setStatusText] = useState('Sẵn sàng nghe & đọc');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
 
+  const voiceEnabled = settings.voiceEnabled;
+  const hasGeminiKey = Boolean(settings.geminiApiKey?.trim());
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (
+        window as unknown as {
+          SpeechRecognition?: unknown;
+          webkitSpeechRecognition?: unknown;
+        }
+      ).SpeechRecognition ||
+        (
+          window as unknown as {
+            SpeechRecognition?: unknown;
+            webkitSpeechRecognition?: unknown;
+          }
+        ).webkitSpeechRecognition
+    );
   const listEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -63,7 +86,6 @@ export const AiAssistantScreen: React.FC = () => {
     };
   }, []);
 
-  const currentStep = activeRecipe.steps[activeStepIndex];
   const fridgeLabels = fridgeOptions
     .filter((opt) => selectedIngredients.includes(opt.id))
     .map((opt) => opt.label);
@@ -72,59 +94,35 @@ export const AiAssistantScreen: React.FC = () => {
     const question = rawText.trim();
     if (!question || isLoading) return;
 
-    const userMsg = { id: `u-${Date.now()}`, role: 'user' as const, text: question };
-    const nextHistory = [...chatMessages, userMsg];
-    setChatMessages(nextHistory);
     setInput('');
     setIsLoading(true);
     setStatusText('Mèo đang suy nghĩ...');
 
     try {
-      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-      const res = await fetch(`${apiBase}/api/ai/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: question,
-          history: chatMessages.filter((m) => !m.isError).slice(-6),
-          activeRecipeTitle: activeRecipe.title,
-          activeStepText: currentStep
-            ? `Bước ${activeStepIndex + 1}: ${currentStep.title} — ${currentStep.desc}`
-            : undefined,
-          fridgeIngredients: fridgeLabels,
-        }),
-      });
-
-      const data = (await res.json()) as { reply?: string; error?: string };
-
-      if (!res.ok || !data.reply) {
-        const errMsg =
-          data.error || 'Mèo Bếp AI gặp chút trục trặc kết nối, bạn thử lại nhé!';
-        setChatMessages((prev) => [
-          ...prev,
-          { id: `e-${Date.now()}`, role: 'model', text: errMsg, isError: true },
-        ]);
-        setStatusText('Chưa kết nối được AI');
+      const result = await sendAiMessage(question);
+      if (result.error || !result.reply) {
+        setStatusText('Chưa thể trả lời, thử lại nhé');
         return;
       }
 
-      setChatMessages((prev) => [
-        ...prev,
-        { id: `m-${Date.now()}`, role: 'model', text: data.reply! },
-      ]);
       setStatusText('Sẵn sàng nghe & đọc');
       if (voiceEnabled) {
-        speakVietnamese(data.reply);
+        speakVietnamese(result.reply);
       }
-    } catch {
-      const errMsg = 'Không thể kết nối tới máy chủ Mèo Bếp AI. Vui lòng kiểm tra mạng và thử lại.';
-      setChatMessages((prev) => [
-        ...prev,
-        { id: `e-${Date.now()}`, role: 'model', text: errMsg, isError: true },
-      ]);
-      setStatusText('Lỗi kết nối mạng');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleClearMessages = async () => {
+    if (isLoading || isClearing) return;
+    stopSpeaking();
+    setIsClearing(true);
+    try {
+      await clearAiMessages();
+      setStatusText('Sẵn sàng nghe & đọc');
+    } finally {
+      setIsClearing(false);
     }
   };
 
@@ -136,14 +134,12 @@ export const AiAssistantScreen: React.FC = () => {
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRec) {
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `v-${Date.now()}`,
-          role: 'model',
-          text: 'Trình duyệt này chưa hỗ trợ thu âm giọng nói trực tiếp, bạn gõ câu hỏi giúp Mèo nhé!',
-        },
-      ]);
+      triggerHaptic('light');
+      inputRef.current?.focus();
+      showToast(
+        'Hãy chạm vào biểu tượng micro trên bàn phím iPhone (Đọc chính tả) hoặc gõ câu hỏi cho Mèo nhé!'
+      );
+      setStatusText('Chạm micro trên bàn phím iPhone để nói');
       return;
     }
 
@@ -185,35 +181,50 @@ export const AiAssistantScreen: React.FC = () => {
       title="Trợ lý Mèo AI"
       subtitle={statusText}
       rightSlot={
-        <button
-          type="button"
-          aria-pressed={voiceEnabled}
-          aria-label="Bật tắt giọng đọc câu trả lời"
-          onClick={() => {
-            const next = !voiceEnabled;
-            setVoiceEnabled(next);
-            if (!next) stopSpeaking();
-          }}
-          className={`inline-flex items-center justify-center w-10 h-10 rounded-full shadow-sm transition-colors ${
-            voiceEnabled
-              ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-              : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[20px]">
-            {voiceEnabled ? 'volume_up' : 'volume_off'}
-          </span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={isLoading || isClearing}
+            onClick={() => void handleClearMessages()}
+            aria-label="Làm mới cuộc trò chuyện"
+            className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[20px]">delete_sweep</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={voiceEnabled}
+            aria-label="Bật tắt giọng đọc câu trả lời"
+            onClick={() => {
+              triggerHaptic('light');
+              const next = !voiceEnabled;
+              if (!next) stopSpeaking();
+              void updateSettings({ voiceEnabled: next });
+            }}
+            className={`inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shadow-sm active:scale-95 transition-all ${
+              voiceEnabled
+                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">
+              {voiceEnabled ? 'volume_up' : 'volume_off'}
+            </span>
+          </button>
+        </div>
       }
     >
-      <main className="flex-1 px-4 lg:px-0 py-3 flex flex-col gap-4 min-h-[calc(100vh-140px)]">
+      <main className="flex-1 px-4 py-3 flex flex-col gap-3 min-h-0">
         {/* Context Info Strip */}
         <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span className="font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-            Đang nấu: <strong className="text-light-primary dark:text-dark-primary">{activeRecipe.title}</strong>
+            Đang nấu:{' '}
+            <strong className="text-light-primary dark:text-dark-primary">
+              {activeRecipe.title}
+            </strong>
           </span>
           <span className="font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 tabular-nums">
-            {fridgeLabels.length} nguyên liệu sẵn có
+            {fridgeLabels.length} món tủ lạnh · {hasGeminiKey ? 'Gemini AI' : 'Ngoại tuyến'}
           </span>
         </div>
 
@@ -223,8 +234,11 @@ export const AiAssistantScreen: React.FC = () => {
             <button
               key={prompt}
               type="button"
-              onClick={() => void sendQuestion(prompt)}
-              className="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3.5 py-2 min-h-[36px] font-label text-xs font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
+              onClick={() => {
+                triggerHaptic('light');
+                void sendQuestion(prompt);
+              }}
+              className="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high active:scale-95 transition-all"
             >
               {prompt}
             </button>
@@ -271,9 +285,12 @@ export const AiAssistantScreen: React.FC = () => {
                     {!msg.isError && (
                       <button
                         type="button"
-                        onClick={() => speakVietnamese(msg.text)}
+                        onClick={() => {
+                          triggerHaptic('light');
+                          speakVietnamese(msg.text);
+                        }}
                         aria-label="Nghe lại câu trả lời"
-                        className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary"
+                        className="inline-flex items-center justify-center w-8 h-8 -m-1.5 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary active:scale-95 transition-transform"
                       >
                         <span className="material-symbols-outlined text-[16px]">volume_up</span>
                       </button>
@@ -309,8 +326,12 @@ export const AiAssistantScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleVoiceInput}
-            aria-label="Nói câu hỏi bằng giọng nói"
-            className={`inline-flex items-center justify-center w-11 h-11 rounded-full shadow-sm transition-colors shrink-0 ${
+            aria-label={
+              speechSupported
+                ? 'Nói câu hỏi bằng giọng nói'
+                : 'Hướng dẫn dùng micro bàn phím iPhone'
+            }
+            className={`inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shadow-sm active:scale-95 transition-all shrink-0 ${
               isListening
                 ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                 : 'bg-sakura-petal text-light-primary hover:bg-light-primary hover:text-light-on-primary'
@@ -320,13 +341,18 @@ export const AiAssistantScreen: React.FC = () => {
           </button>
 
           <input
+            ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void sendQuestion(input);
             }}
-            placeholder="Hỏi Mèo Bếp hoặc bấm micro..."
+            placeholder={
+              speechSupported
+                ? 'Hỏi Mèo Bếp hoặc bấm micro...'
+                : 'Hỏi Mèo Bếp hoặc dùng micro bàn phím...'
+            }
             aria-label="Nhập câu hỏi nấu ăn"
             className="flex-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 min-h-[44px] font-body text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
           />
@@ -336,7 +362,7 @@ export const AiAssistantScreen: React.FC = () => {
             disabled={isLoading || !input.trim()}
             onClick={() => void sendQuestion(input)}
             aria-label="Gửi câu hỏi"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:bg-light-primary-container active:scale-95 transition-transform disabled:opacity-50 shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:bg-light-primary-container active:scale-95 transition-transform disabled:opacity-50 shrink-0"
           >
             <span className="material-symbols-outlined text-[20px]">send</span>
           </button>

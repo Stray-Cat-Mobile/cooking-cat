@@ -2,21 +2,28 @@ import React, { useState } from 'react';
 import { LayoutShell } from '../components/LayoutShell';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
-import { CAT_CHEF_IMAGE, SKILL_QUIZ } from '../data/kitchenData';
+import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 
 export const BeginnerSkillsScreen: React.FC = () => {
-  const { skills, markSkillDone, quizAnsweredCorrect, setQuizAnsweredCorrect, navigate } =
-    useApp();
-
-  const [quizFeedback, setQuizFeedback] = useState<string | null>(
-    quizAnsweredCorrect ? SKILL_QUIZ.correctFeedback : null
-  );
-  const [selectedOpt, setSelectedOpt] = useState<string | null>(
-    quizAnsweredCorrect ? SKILL_QUIZ.options[0].label : null
-  );
+  const { skills, toggleSkillDone, quizzes, answerQuiz, recipes, navigate } = useApp();
+  const [submittingQuizId, setSubmittingQuizId] = useState<string | null>(null);
 
   const doneCount = skills.filter((s) => s.done).length;
-  const pct = Math.round((doneCount / skills.length) * 100);
+  const pct = skills.length > 0 ? Math.round((doneCount / skills.length) * 100) : 0;
+
+  const easyPracticeRecipe =
+    recipes.find((r) => r.difficulty === 'Siêu dễ') ??
+    [...recipes].sort((a, b) => a.durationMinutes - b.durationMinutes)[0];
+
+  const handleAnswerQuiz = async (quizId: string, optionIndex: number) => {
+    if (submittingQuizId === quizId) return;
+    setSubmittingQuizId(quizId);
+    try {
+      await answerQuiz(quizId, optionIndex);
+    } finally {
+      setSubmittingQuizId(null);
+    }
+  };
 
   return (
     <LayoutShell headerVariant="main" title="Bếp Mèo Sakura" subtitle="Học nấu thật đơn giản">
@@ -36,23 +43,25 @@ export const BeginnerSkillsScreen: React.FC = () => {
               />
               <div className="flex flex-col gap-0.5 min-w-0">
                 <h1 className="font-display font-bold text-[22px] leading-7 text-light-on-surface dark:text-dark-on-surface text-balance">
-                  4 mẹo nấu ăn dễ nhất
+                  {skills.length} mẹo nấu ăn dễ nhất
                 </h1>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                  Nắm 4 bước nền tảng này, bạn tự tin nấu 80% món cơm nhà.
+                  Nắm {skills.length} bước nền tảng này, bạn tự tin nấu 80% món cơm nhà.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigate('recipe', { recipeId: 'tamagoyaki' })}
-                className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary dark:text-dark-primary shadow-sm hover:bg-light-surface-container"
-              >
-                <span className="material-symbols-outlined text-[16px]">skillet</span>
-                <span>Thực hành món dễ</span>
-              </button>
+              {easyPracticeRecipe && (
+                <button
+                  type="button"
+                  onClick={() => navigate('recipe', { recipeId: easyPracticeRecipe.id })}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary dark:text-dark-primary shadow-sm hover:bg-light-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[16px]">skillet</span>
+                  <span>Thực hành món dễ</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => navigate('ai')}
@@ -82,7 +91,7 @@ export const BeginnerSkillsScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* 4 Bite-sized Skill Cards */}
+        {/* Bite-sized Skill Cards */}
         <section aria-label="Danh sách kỹ năng nền tảng" className="flex flex-col gap-3">
           <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
             Bài học 2 phút
@@ -124,78 +133,98 @@ export const BeginnerSkillsScreen: React.FC = () => {
                   </p>
                 </div>
 
-                {!skill.done && (
-                  <div className="flex justify-end pt-1">
-                    <button
-                      type="button"
-                      onClick={() => markSkillDone(skill.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] shadow-sm hover:bg-light-primary-container transition-colors font-label text-xs font-semibold"
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    aria-pressed={skill.done}
+                    onClick={() => void toggleSkillDone(skill.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] shadow-sm transition-colors font-label text-xs font-semibold ${
+                      skill.done
+                        ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-tertiary dark:text-dark-tertiary border border-light-tertiary/30 dark:border-dark-tertiary/30 hover:bg-light-surface-container-high'
+                        : 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container'
+                    }`}
+                  >
+                    <span
+                      className={`material-symbols-outlined text-[16px] ${
+                        skill.done ? 'material-symbols-filled' : ''
+                      }`}
+                      aria-hidden="true"
                     >
-                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                        check
-                      </span>
-                      <span>Đánh dấu đã hiểu</span>
-                    </button>
-                  </div>
-                )}
+                      {skill.done ? 'check_circle' : 'check'}
+                    </span>
+                    <span>{skill.done ? 'Đã hiểu · Bỏ đánh dấu' : 'Đánh dấu đã hiểu'}</span>
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         </section>
 
-        {/* Mini Quick Quiz */}
-        <section
-          aria-label="Câu hỏi nhỏ từ Mèo Bếp"
-          className="bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
-        >
-          <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
-            Thử tài nhanh
-          </span>
-          <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface text-balance">
-            {SKILL_QUIZ.question}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {SKILL_QUIZ.options.map((opt) => {
-              const isPicked = selectedOpt === opt.label;
-              const isCorrectPicked = isPicked && opt.isCorrect;
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() => {
-                    setSelectedOpt(opt.label);
-                    if (opt.isCorrect) {
-                      setQuizAnsweredCorrect(true);
-                      setQuizFeedback(SKILL_QUIZ.correctFeedback);
-                    } else {
-                      setQuizFeedback(SKILL_QUIZ.wrongFeedback);
-                    }
-                  }}
-                  className={`rounded-full px-4 py-2.5 min-h-[44px] font-label text-xs font-semibold shadow-sm transition-colors ${
-                    isCorrectPicked
-                      ? 'bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary'
-                      : isPicked
-                        ? 'bg-light-primary-container text-light-on-primary-container'
-                        : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low'
+        {/* Mini Quick Quizzes */}
+        {quizzes.map((quiz) => {
+          const selectedIdx = quiz.selectedOptionIndex;
+          const selectedOpt =
+            selectedIdx !== null && selectedIdx !== undefined && selectedIdx >= 0
+              ? quiz.options[selectedIdx]
+              : null;
+          const feedback = selectedOpt
+            ? selectedOpt.isCorrect
+              ? quiz.correctFeedback
+              : quiz.wrongFeedback
+            : null;
+          const isCorrectAnswer = Boolean(selectedOpt?.isCorrect);
+
+          return (
+            <section
+              key={quiz.id}
+              aria-label="Câu hỏi nhỏ từ Mèo Bếp"
+              className="bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
+            >
+              <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
+                Thử tài nhanh
+              </span>
+              <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface text-balance">
+                {quiz.question}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {quiz.options.map((opt, idx) => {
+                  const isPicked = selectedIdx === idx;
+                  const isCorrectPicked = isPicked && opt.isCorrect;
+                  const isWrongPicked = isPicked && !opt.isCorrect;
+                  return (
+                    <button
+                      key={`${quiz.id}-${idx}`}
+                      type="button"
+                      aria-pressed={isPicked}
+                      disabled={submittingQuizId === quiz.id}
+                      onClick={() => void handleAnswerQuiz(quiz.id, idx)}
+                      className={`rounded-full px-4 py-2.5 min-h-[44px] font-label text-xs font-semibold shadow-sm transition-colors disabled:opacity-60 ${
+                        isCorrectPicked
+                          ? 'bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary'
+                          : isWrongPicked
+                            ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
+                            : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {feedback && (
+                <p
+                  className={`font-body text-xs text-pretty ${
+                    isCorrectAnswer
+                      ? 'text-light-tertiary dark:text-dark-tertiary'
+                      : 'text-light-error dark:text-dark-error'
                   }`}
                 >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-          {quizFeedback && (
-            <p
-              className={`font-body text-xs text-pretty ${
-                quizAnsweredCorrect
-                  ? 'text-light-tertiary dark:text-dark-tertiary'
-                  : 'text-light-primary dark:text-dark-primary'
-              }`}
-            >
-              {quizFeedback}
-            </p>
-          )}
-        </section>
+                  {feedback}
+                </p>
+              )}
+            </section>
+          );
+        })}
       </main>
     </LayoutShell>
   );

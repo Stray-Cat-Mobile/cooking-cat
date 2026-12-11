@@ -1,24 +1,32 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { LayoutShell } from '../components/LayoutShell';
 import { SafeImage } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
-import { CAT_CHEF_IMAGE, RECIPES } from '../data/kitchenData';
+import { CAT_CHEF_IMAGE } from '../data/kitchenData';
 
 export const HomeScreen: React.FC = () => {
   const {
     navigate,
+    recipes,
     fridgeOptions,
     selectedIngredients,
+    addFridgeIngredient,
     toggleFridgeIngredient,
+    deleteFridgeIngredient,
     cookCounts,
     totalCookedMonth,
     streakDays,
+    mealPlans,
     saveSuggestedMenu,
   } = useApp();
 
+  const [newIngredient, setNewIngredient] = useState('');
+  const [isAddingIngredient, setIsAddingIngredient] = useState(false);
+  const [isSavingMenu, setIsSavingMenu] = useState(false);
+
   const sortedRecipes = useMemo(() => {
     const activeSet = new Set(selectedIngredients);
-    return [...RECIPES]
+    return [...recipes]
       .map((recipe) => {
         const matched = recipe.requiredIngredients.filter((req) => activeSet.has(req)).length;
         const total = recipe.requiredIngredients.length;
@@ -26,7 +34,103 @@ export const HomeScreen: React.FC = () => {
         return { recipe, matched, total, ratio };
       })
       .sort((a, b) => b.ratio - a.ratio || a.recipe.durationMinutes - b.recipe.durationMinutes);
-  }, [selectedIngredients]);
+  }, [recipes, selectedIngredients]);
+
+  const suggestedMenu = useMemo(() => {
+    if (recipes.length === 0) return null;
+    const primary =
+      recipes.find((r) => r.id === 'fried-rice') ?? sortedRecipes[0]?.recipe ?? recipes[0];
+    const secondary =
+      recipes.find((r) => r.id === 'tomato-egg' && r.id !== primary.id) ??
+      sortedRecipes.find((item) => item.recipe.id !== primary.id)?.recipe;
+
+    const title = secondary ? `${primary.title} & ${secondary.title}` : primary.title;
+    const durationMinutes = primary.durationMinutes + (secondary?.durationMinutes ?? 0);
+    return {
+      recipeId: primary.id,
+      title,
+      durationMinutes,
+    };
+  }, [recipes, sortedRecipes]);
+
+  const isSuggestedSaved = useMemo(() => {
+    if (!suggestedMenu) return false;
+    return mealPlans.some(
+      (plan) =>
+        plan.status === 'planned' &&
+        plan.recipeId === suggestedMenu.recipeId &&
+        plan.whenLabel === 'Cuối tuần • Dự kiến'
+    );
+  }, [mealPlans, suggestedMenu]);
+
+  const handleAddIngredient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newIngredient.trim();
+    if (!trimmed || isAddingIngredient) return;
+    setIsAddingIngredient(true);
+    try {
+      const created = await addFridgeIngredient(trimmed, true);
+      if (created) {
+        setNewIngredient('');
+      }
+    } finally {
+      setIsAddingIngredient(false);
+    }
+  };
+
+  const handleSaveSuggestedMenu = async () => {
+    if (!suggestedMenu || isSuggestedSaved || isSavingMenu) return;
+    setIsSavingMenu(true);
+    try {
+      await saveSuggestedMenu(
+        suggestedMenu.title,
+        suggestedMenu.recipeId,
+        suggestedMenu.durationMinutes
+      );
+    } finally {
+      setIsSavingMenu(false);
+    }
+  };
+
+  const renderSuggestedMenuCard = (className: string) => {
+    if (!suggestedMenu) return null;
+    return (
+      <div className={className}>
+        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+          <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
+            Thực đơn trọn bữa
+          </span>
+          <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
+            {suggestedMenu.title}
+          </h3>
+          <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            Trọn mâm cơm trong {suggestedMenu.durationMinutes} phút
+          </p>
+        </div>
+        {isSuggestedSaved ? (
+          <button
+            type="button"
+            onClick={() => navigate('stats')}
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container px-4 py-2.5 min-h-[40px] shadow-sm hover:opacity-90 active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              check_circle
+            </span>
+            <span>Đã lưu tuần này</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={isSavingMenu}
+            onClick={() => void handleSaveSuggestedMenu()}
+            className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary px-4 py-2.5 min-h-[40px] shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
+          >
+            {isSavingMenu ? 'Đang lưu...' : 'Lưu thực đơn'}
+          </button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <LayoutShell headerVariant="main" title="Bếp Mèo Sakura" subtitle="Nấu ăn thật nhẹ nhàng">
@@ -117,12 +221,53 @@ export const HomeScreen: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 {fridgeOptions.map((item) => {
                   const selected = selectedIngredients.includes(item.id);
+                  if (item.isCustom) {
+                    return (
+                      <div
+                        key={item.id}
+                        className={`inline-flex items-center rounded-full min-h-[40px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
+                          selected
+                            ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm'
+                            : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => void toggleFridgeIngredient(item.id)}
+                          className="inline-flex items-center gap-1.5 pl-4 pr-2 py-2 min-h-[40px]"
+                        >
+                          {selected && (
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                              check
+                            </span>
+                          )}
+                          <span>{item.label}</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Xóa ${item.label} khỏi tủ lạnh`}
+                          onClick={() => void deleteFridgeIngredient(item.id)}
+                          className={`inline-flex items-center justify-center pr-3 pl-1 py-2 min-h-[40px] rounded-r-full transition-opacity hover:opacity-75 ${
+                            selected
+                              ? 'text-light-on-primary dark:text-dark-on-primary'
+                              : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                            close
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  }
+
                   return (
                     <button
                       key={item.id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => toggleFridgeIngredient(item.id)}
+                      onClick={() => void toggleFridgeIngredient(item.id)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 min-h-[40px] font-label text-xs font-semibold transition-colors whitespace-nowrap ${
                         selected
                           ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm'
@@ -139,29 +284,33 @@ export const HomeScreen: React.FC = () => {
                   );
                 })}
               </div>
+
+              <form onSubmit={(e) => void handleAddIngredient(e)} className="flex items-center gap-2 pt-1">
+                <input
+                  type="text"
+                  value={newIngredient}
+                  onChange={(e) => setNewIngredient(e.target.value)}
+                  placeholder="Thêm nguyên liệu bạn có (vd: Nấm hương)..."
+                  aria-label="Thêm nguyên liệu tùy chỉnh vào tủ lạnh"
+                  className="flex-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant px-4 py-2 min-h-[40px] font-body text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={isAddingIngredient || !newIngredient.trim()}
+                  className="inline-flex items-center gap-1 rounded-full bg-sakura-petal text-light-primary px-4 py-2 min-h-[40px] font-label text-xs font-semibold hover:opacity-90 active:scale-95 transition-transform disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    add
+                  </span>
+                  <span>{isAddingIngredient ? 'Đang thêm...' : 'Thêm'}</span>
+                </button>
+              </form>
             </div>
 
             {/* Today's Simple Menu Suggestion (embedded neatly on desktop, below recipes on mobile too) */}
-            <div className="hidden lg:flex bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 items-center justify-between gap-4">
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
-                  Thực đơn trọn bữa
-                </span>
-                <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
-                  Cơm chiên &amp; Canh trứng
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                  Trọn mâm cơm trong 25 phút
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => saveSuggestedMenu('Cơm chiên & Canh trứng', 'fried-rice', 25)}
-                className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary px-4 py-2.5 min-h-[40px] shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0"
-              >
-                Lưu thực đơn
-              </button>
-            </div>
+            {renderSuggestedMenuCard(
+              'hidden lg:flex bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 items-center justify-between gap-4'
+            )}
           </section>
         </div>
 
@@ -261,29 +410,13 @@ export const HomeScreen: React.FC = () => {
         </section>
 
         {/* Mobile Today's Simple Menu Suggestion */}
-        <section
-          aria-label="Thực đơn gợi ý hôm nay"
-          className="lg:hidden bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 flex items-center justify-between gap-3"
-        >
-          <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-            <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
-              Thực đơn trọn bữa
-            </span>
-            <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface">
-              Cơm chiên &amp; Canh trứng
-            </h3>
-            <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              Trọn mâm cơm trong 25 phút
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => saveSuggestedMenu('Cơm chiên & Canh trứng', 'fried-rice', 25)}
-            className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary px-4 py-2.5 min-h-[40px] shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0"
-          >
-            Lưu thực đơn
-          </button>
-        </section>
+        {suggestedMenu && (
+          <section aria-label="Thực đơn gợi ý hôm nay" className="lg:hidden">
+            {renderSuggestedMenuCard(
+              'bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 flex items-center justify-between gap-3'
+            )}
+          </section>
+        )}
       </main>
     </LayoutShell>
   );
