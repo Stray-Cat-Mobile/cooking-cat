@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+output/
+*.ipa
+*.xcarchive
+ios/CookingCat.xcodeproj/
+ios/App/WebBundle/*
+!ios/App/WebBundle/.gitkeep
