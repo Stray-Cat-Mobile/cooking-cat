@@ -139,7 +139,7 @@ export const AiAssistantScreen: React.FC = () => {
       showToast(
         'Hãy chạm vào biểu tượng micro trên bàn phím iPhone (Đọc chính tả) hoặc gõ câu hỏi cho Mèo nhé!'
       );
-      setStatusText('Chạm micro trên bàn phím iPhone để nói');
+      setStatusText('Mèo Bếp nấu ăn');
       return;
     }
 
@@ -216,14 +216,14 @@ export const AiAssistantScreen: React.FC = () => {
     >
       <main className="flex-1 px-4 py-3 flex flex-col gap-3 min-h-0">
         {/* Context Info Strip */}
-        <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-          <span className="font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+        <div className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+          <span className="font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant min-w-0">
             Đang nấu:{' '}
             <strong className="text-light-primary dark:text-dark-primary">
               {activeRecipe.title}
             </strong>
           </span>
-          <span className="font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 tabular-nums">
+          <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 tabular-nums">
             {fridgeLabels.length} món tủ lạnh · {hasGeminiKey ? 'Gemini AI' : 'Ngoại tuyến'}
           </span>
         </div>

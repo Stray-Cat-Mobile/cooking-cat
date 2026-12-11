@@ -27,7 +27,7 @@ export const BeginnerSkillsScreen: React.FC = () => {
 
   return (
     <LayoutShell headerVariant="main" title="Bếp Mèo Sakura" subtitle="Học nấu thật đơn giản">
-      <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
+      <main className="px-4 py-2 flex flex-col gap-6">
         {/* Beginner Intro & Progress Banner */}
         <section
           aria-label="Tiến độ kỹ năng cơ bản"
@@ -51,12 +51,12 @@ export const BeginnerSkillsScreen: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {easyPracticeRecipe && (
                 <button
                   type="button"
                   onClick={() => navigate('recipe', { recipeId: easyPracticeRecipe.id })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary dark:text-dark-primary shadow-sm hover:bg-light-surface-container"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary dark:text-dark-primary shadow-sm hover:bg-light-surface-container whitespace-nowrap"
                 >
                   <span className="material-symbols-outlined text-[16px]">skillet</span>
                   <span>Thực hành món dễ</span>
@@ -65,7 +65,7 @@ export const BeginnerSkillsScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('ai')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-sakura-petal px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary shadow-sm hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sakura-petal px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-primary shadow-sm hover:opacity-90 whitespace-nowrap"
               >
                 <span className="material-symbols-outlined text-[16px]">smart_toy</span>
                 <span>Hỏi Mèo AI</span>
@@ -113,7 +113,7 @@ export const BeginnerSkillsScreen: React.FC = () => {
                           {skill.icon}
                         </span>
                       </div>
-                      <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
+                      <h3 className="font-title font-bold text-base leading-snug text-pretty text-light-on-surface dark:text-dark-on-surface">
                         {skill.title}
                       </h3>
                     </div>

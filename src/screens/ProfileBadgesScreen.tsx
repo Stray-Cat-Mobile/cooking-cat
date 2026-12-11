@@ -119,12 +119,12 @@ export const ProfileBadgesScreen: React.FC = () => {
       title="Bếp Mèo Sakura"
       subtitle="Hồ sơ & thành tích"
     >
-      <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main className="px-4 py-2 flex flex-col gap-6">
+        <div className="flex flex-col gap-6">
           {/* Profile Summary Card */}
           <section
             aria-label="Thông tin cá nhân"
-            className="lg:col-span-5 bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-sm"
+            className="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-sm"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -215,14 +215,14 @@ export const ProfileBadgesScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setEditingProfile(false)}
-                    className="rounded-full px-3.5 py-1.5 font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
+                    className="rounded-full px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
                   >
                     Hủy
                   </button>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-xs font-semibold shadow-sm disabled:opacity-50"
+                    className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] font-label text-xs font-semibold shadow-sm disabled:opacity-50"
                   >
                     {savingProfile ? 'Đang lưu...' : 'Lưu hồ sơ'}
                   </button>
@@ -233,26 +233,26 @@ export const ProfileBadgesScreen: React.FC = () => {
             {/* 3 Glanceable Cooking Metrics */}
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
-                <span className="font-headline font-bold text-lg text-light-primary dark:text-dark-primary tabular-nums">
+                <span className="font-headline font-bold text-lg text-light-primary dark:text-dark-primary tabular-nums whitespace-nowrap">
                   {stats.totalCookedMonth}
                 </span>
-                <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span className="font-label text-[11px] leading-tight font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Món đã nấu
                 </span>
               </div>
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
-                <span className="font-headline font-bold text-lg text-light-secondary dark:text-dark-secondary tabular-nums">
+                <span className="font-headline font-bold text-lg text-light-secondary dark:text-dark-secondary tabular-nums whitespace-nowrap">
                   {stats.savedMenusCount}
                 </span>
-                <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span className="font-label text-[11px] leading-tight font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Thực đơn
                 </span>
               </div>
               <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex flex-col items-center text-center gap-0.5">
-                <span className="font-headline font-bold text-lg text-light-tertiary dark:text-dark-tertiary tabular-nums">
+                <span className="font-headline font-bold text-lg text-light-tertiary dark:text-dark-tertiary tabular-nums whitespace-nowrap">
                   {stats.streakDays} ngày
                 </span>
-                <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span className="font-label text-[11px] leading-tight font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Chuỗi bếp
                 </span>
               </div>
@@ -281,7 +281,7 @@ export const ProfileBadgesScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('journal')}
-                className="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-3 flex items-center gap-2 text-left hover:bg-light-surface-container transition-colors"
+                className="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-3 min-h-[44px] flex items-center gap-2 text-left hover:bg-light-surface-container transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">
                   auto_stories
@@ -291,7 +291,7 @@ export const ProfileBadgesScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('shopping')}
-                className="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-3 flex items-center gap-2 text-left hover:bg-light-surface-container transition-colors"
+                className="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-3 min-h-[44px] flex items-center gap-2 text-left hover:bg-light-surface-container transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">
                   shopping_basket
@@ -301,15 +301,15 @@ export const ProfileBadgesScreen: React.FC = () => {
             </div>
           </section>
 
-          {/* Right Column: Badges + Most Cooked */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
+          {/* Badges + Most Cooked */}
+          <div className="flex flex-col gap-6">
             {/* Cat Badges Collection */}
             <section aria-label="Bộ sưu tập huy hiệu mèo" className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
                   Huy hiệu mèo đã mở
                 </h2>
-                <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+                <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums whitespace-nowrap shrink-0">
                   {unlockedCount}/{badges.length} huy hiệu
                 </span>
               </div>
@@ -356,11 +356,11 @@ export const ProfileBadgesScreen: React.FC = () => {
 
             {/* Recently Cooked Dishes */}
             <section aria-label="Món đã nấu gần đây" className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
                   Món nấu nhiều nhất
                 </h2>
-                <span className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span className="font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap shrink-0">
                   {stats.currentMonthLabel}
                 </span>
               </div>
@@ -383,7 +383,7 @@ export const ProfileBadgesScreen: React.FC = () => {
                       className="w-12 h-12 rounded-xl object-cover shrink-0"
                     />
                     <div className="flex flex-col flex-1 min-w-0">
-                      <span className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
+                      <span className="font-title font-bold text-base leading-snug text-pretty text-light-on-surface dark:text-dark-on-surface">
                         {recipe.title}
                       </span>
                       <span className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">

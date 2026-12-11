@@ -92,42 +92,44 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
-  const renderSuggestedMenuCard = (className: string) => {
+  const renderSuggestedMenuCard = () => {
     if (!suggestedMenu) return null;
     return (
-      <div className={className}>
-        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+      <div className="bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-1 min-w-0">
           <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary">
             Thực đơn trọn bữa
           </span>
-          <h3 className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
+          <h3 className="font-headline font-bold text-base leading-snug text-light-on-surface dark:text-dark-on-surface text-pretty">
             {suggestedMenu.title}
           </h3>
+        </div>
+        <div className="flex items-center justify-between gap-3">
           <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
             Trọn mâm cơm trong {suggestedMenu.durationMinutes} phút
           </p>
+          {isSuggestedSaved ? (
+            <button
+              type="button"
+              onClick={() => navigate('stats')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container px-4 py-2.5 min-h-[40px] shadow-sm hover:opacity-90 active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                check_circle
+              </span>
+              <span>Đã lưu tuần này</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isSavingMenu}
+              onClick={() => void handleSaveSuggestedMenu()}
+              className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary px-4 py-2.5 min-h-[40px] shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              {isSavingMenu ? 'Đang lưu...' : 'Lưu thực đơn'}
+            </button>
+          )}
         </div>
-        {isSuggestedSaved ? (
-          <button
-            type="button"
-            onClick={() => navigate('stats')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container px-4 py-2.5 min-h-[40px] shadow-sm hover:opacity-90 active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0"
-          >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              check_circle
-            </span>
-            <span>Đã lưu tuần này</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={isSavingMenu}
-            onClick={() => void handleSaveSuggestedMenu()}
-            className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary px-4 py-2.5 min-h-[40px] shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform font-label text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
-          >
-            {isSavingMenu ? 'Đang lưu...' : 'Lưu thực đơn'}
-          </button>
-        )}
       </div>
     );
   };
@@ -164,7 +166,7 @@ export const HomeScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('journal')}
-                className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex items-center gap-2.5 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+                className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3.5 flex items-center gap-2.5 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
               >
                 <div className="w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high flex items-center justify-center text-light-primary dark:text-dark-primary shrink-0">
                   <span className="material-symbols-outlined text-[18px] material-symbols-filled">
@@ -172,10 +174,10 @@ export const HomeScreen: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface tabular-nums truncate">
+                  <span className="font-headline font-bold text-base leading-tight text-light-on-surface dark:text-dark-on-surface tabular-nums">
                     {totalCookedMonth} món
                   </span>
-                  <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                  <span className="font-label text-[11px] leading-snug font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     Đã nấu tháng này
                   </span>
                 </div>
@@ -184,7 +186,7 @@ export const HomeScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('stats')}
-                className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3 flex items-center gap-2.5 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+                className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-3.5 flex items-center gap-2.5 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
               >
                 <div className="w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high flex items-center justify-center text-light-tertiary dark:text-dark-tertiary shrink-0">
                   <span className="material-symbols-outlined text-[18px] material-symbols-filled">
@@ -192,10 +194,10 @@ export const HomeScreen: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface tabular-nums truncate">
+                  <span className="font-headline font-bold text-base leading-tight text-light-on-surface dark:text-dark-on-surface tabular-nums">
                     {streakDays} ngày
                   </span>
-                  <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                  <span className="font-label text-[11px] leading-snug font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     Giữ nhịp vào bếp
                   </span>
                 </div>
@@ -290,9 +292,9 @@ export const HomeScreen: React.FC = () => {
                   type="text"
                   value={newIngredient}
                   onChange={(e) => setNewIngredient(e.target.value)}
-                  placeholder="Thêm nguyên liệu bạn có (vd: Nấm hương)..."
+                  placeholder="Thêm nguyên liệu (vd: Nấm hương)..."
                   aria-label="Thêm nguyên liệu tùy chỉnh vào tủ lạnh"
-                  className="flex-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant px-4 py-2 min-h-[40px] font-body text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
+                  className="flex-1 min-w-0 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant px-4 py-2 min-h-[40px] font-body text-xs text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
                 <button
                   type="submit"
@@ -306,11 +308,6 @@ export const HomeScreen: React.FC = () => {
                 </button>
               </form>
             </div>
-
-            {/* Today's Simple Menu Suggestion (embedded neatly on desktop, below recipes on mobile too) */}
-            {renderSuggestedMenuCard(
-              'hidden lg:flex bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 items-center justify-between gap-4'
-            )}
           </section>
         </div>
 
@@ -409,12 +406,10 @@ export const HomeScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Mobile Today's Simple Menu Suggestion */}
+        {/* Today's Simple Menu Suggestion */}
         {suggestedMenu && (
-          <section aria-label="Thực đơn gợi ý hôm nay" className="lg:hidden">
-            {renderSuggestedMenuCard(
-              'bg-light-surface-container dark:bg-dark-surface-container rounded-2xl p-4 flex items-center justify-between gap-3'
-            )}
+          <section aria-label="Thực đơn gợi ý hôm nay">
+            {renderSuggestedMenuCard()}
           </section>
         )}
       </main>

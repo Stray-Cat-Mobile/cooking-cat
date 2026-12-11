@@ -137,13 +137,13 @@ export const ShoppingListScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="rounded-full px-3.5 py-1.5 font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
+                className="rounded-full px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-xs font-semibold shadow-sm"
+                className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] font-label text-xs font-semibold shadow-sm"
               >
                 Lưu
               </button>
@@ -164,7 +164,7 @@ export const ShoppingListScreen: React.FC = () => {
               void toggleShoppingItem(item.id);
               setSynced(false);
             }}
-            className="flex items-center justify-between gap-3 flex-1 min-w-0 text-left py-1"
+            className="flex items-center justify-between gap-2 flex-1 min-w-0 text-left py-1.5 min-h-[44px]"
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <span
@@ -177,7 +177,7 @@ export const ShoppingListScreen: React.FC = () => {
                 check_circle
               </span>
               <span
-                className={`font-body text-sm truncate ${
+                className={`font-body text-sm leading-snug text-pretty ${
                   item.checked
                     ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant'
                     : 'text-light-on-surface dark:text-dark-on-surface'
@@ -191,14 +191,14 @@ export const ShoppingListScreen: React.FC = () => {
             </span>
           </button>
 
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => startEdit(item)}
               aria-label={`Chỉnh sửa ${item.name}`}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
             >
-              <span className="material-symbols-outlined text-[17px]">edit</span>
+              <span className="material-symbols-outlined text-[18px]">edit</span>
             </button>
             <button
               type="button"
@@ -207,9 +207,9 @@ export const ShoppingListScreen: React.FC = () => {
                 setSynced(false);
               }}
               aria-label={`Xóa ${item.name}`}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
             >
-              <span className="material-symbols-outlined text-[17px]">delete</span>
+              <span className="material-symbols-outlined text-[18px]">delete</span>
             </button>
           </div>
         </div>
@@ -235,7 +235,7 @@ export const ShoppingListScreen: React.FC = () => {
         </button>
       }
     >
-      <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
+      <main className="px-4 py-2 flex flex-col gap-6">
         {/* Summary Banner */}
         <section
           aria-label="Tổng quan giỏ đi chợ"
@@ -298,7 +298,7 @@ export const ShoppingListScreen: React.FC = () => {
           </form>
         </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div className="grid grid-cols-1 gap-5 items-start">
           {/* Group 1: Rau củ & Tươi sống */}
           <section aria-label="Nhóm rau củ và tươi sống" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">

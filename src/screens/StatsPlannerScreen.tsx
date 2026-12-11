@@ -130,7 +130,7 @@ export const StatsPlannerScreen: React.FC = () => {
 
   return (
     <LayoutShell headerVariant="main" title="Bếp Mèo Sakura" subtitle="Thực đơn & thống kê">
-      <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
+      <main className="px-4 py-2 flex flex-col gap-6">
         {/* Page Title & Period Filter Chips */}
         <section aria-label="Bộ lọc thời gian" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -139,11 +139,11 @@ export const StatsPlannerScreen: React.FC = () => {
             </h1>
 
             {/* Quick Hub Navigation Links */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => navigate('shopping')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low"
+                className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low whitespace-nowrap"
               >
                 <span className="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary">
                   shopping_basket
@@ -153,7 +153,7 @@ export const StatsPlannerScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('journal')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low"
+                className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low whitespace-nowrap"
               >
                 <span className="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary">
                   auto_stories
@@ -163,7 +163,7 @@ export const StatsPlannerScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('profile')}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-full bg-sakura-petal px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-primary"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sakura-petal px-3.5 py-2 min-h-[38px] font-label text-xs font-semibold text-light-primary whitespace-nowrap"
               >
                 <span className="material-symbols-outlined text-[16px]">workspace_premium</span>
                 <span>Huy hiệu</span>
@@ -171,7 +171,7 @@ export const StatsPlannerScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(
               [
                 { id: 'week', label: 'Tuần này' },
@@ -199,15 +199,15 @@ export const StatsPlannerScreen: React.FC = () => {
           </div>
         </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column: Chart & Breakdown */}
-          <div className="lg:col-span-6 flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
+          {/* Chart & Breakdown */}
+          <div className="flex flex-col gap-4">
             <section
               aria-label="Biểu đồ nhịp vào bếp"
               className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-3xl p-5 shadow-sm flex flex-col gap-4"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex flex-col gap-0.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex flex-col gap-0.5 min-w-0">
                   <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
                     Nhịp vào bếp
                   </h2>
@@ -220,7 +220,7 @@ export const StatsPlannerScreen: React.FC = () => {
 
               {/* Dynamic Bar Chart */}
               <div
-                className="grid items-end gap-2 h-36 pt-4"
+                className="grid items-end gap-1.5 pt-2"
                 style={{
                   gridTemplateColumns: `repeat(${Math.max(1, currentPeriod.bars.length)}, minmax(0, 1fr))`,
                 }}
@@ -232,21 +232,23 @@ export const StatsPlannerScreen: React.FC = () => {
                   return (
                     <div
                       key={`${period}-${label}-${idx}`}
-                      className="flex flex-col items-center justify-end gap-1.5 h-full"
+                      className="flex flex-col items-center gap-1.5 min-w-0"
                     >
-                      <span className="font-label text-[11px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      <span className="font-label text-[11px] leading-none font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                         {val}
                       </span>
-                      <div
-                        className={`w-full max-w-[26px] rounded-lg transition-all ${
-                          val > 0
-                            ? 'bg-light-primary dark:bg-dark-primary'
-                            : 'bg-light-surface-container dark:bg-dark-surface-container'
-                        }`}
-                        style={{ height: `${heightPx}px` }}
-                      />
+                      <div className="w-full h-24 flex items-end justify-center">
+                        <div
+                          className={`w-full max-w-[26px] rounded-lg transition-all ${
+                            val > 0
+                              ? 'bg-light-primary dark:bg-dark-primary'
+                              : 'bg-light-surface-container dark:bg-dark-surface-container'
+                          }`}
+                          style={{ height: `${heightPx}px` }}
+                        />
+                      </div>
                       <span
-                        className={`font-label text-[11px] font-semibold ${
+                        className={`font-label text-[11px] leading-tight whitespace-nowrap font-semibold ${
                           isToday
                             ? 'text-light-primary dark:text-dark-primary font-bold'
                             : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -291,14 +293,14 @@ export const StatsPlannerScreen: React.FC = () => {
             </section>
           </div>
 
-          {/* Right Column: Weekly Menu Log */}
+          {/* Weekly Menu Log */}
           <section
             aria-label="Thực đơn đã nấu và dự kiến"
-            className="lg:col-span-6 flex flex-col gap-3"
+            className="flex flex-col gap-3"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h2 className="font-headline font-bold text-lg leading-snug text-light-on-surface dark:text-dark-on-surface">
                   Lịch thực đơn tuần này
                 </h2>
                 <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
@@ -308,7 +310,7 @@ export const StatsPlannerScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddForm((v) => !v)}
-                className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary px-3 py-1.5 rounded-full hover:bg-light-surface-container-low"
+                className="inline-flex items-center justify-center whitespace-nowrap shrink-0 min-h-[38px] font-label text-xs font-semibold text-light-primary dark:text-dark-primary px-3.5 py-2 rounded-full hover:bg-light-surface-container-low transition-colors"
               >
                 {showAddForm ? 'Đóng' : '+ Thêm món'}
               </button>
@@ -361,7 +363,7 @@ export const StatsPlannerScreen: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingPlan || recipes.length === 0}
-                  className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 px-4 font-label text-xs font-semibold shadow-sm disabled:opacity-50"
+                  className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 px-4 min-h-[44px] font-label text-xs font-semibold shadow-sm disabled:opacity-50"
                 >
                   {submittingPlan ? 'Đang lưu...' : 'Lưu vào lịch tuần'}
                 </button>
@@ -436,13 +438,13 @@ export const StatsPlannerScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={cancelEditPlan}
-                            className="rounded-full px-4 py-1.5 font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
+                            className="rounded-full px-4 py-2 min-h-[40px] font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
                           >
                             Hủy
                           </button>
                           <button
                             type="submit"
-                            className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-xs font-semibold shadow-sm"
+                            className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] font-label text-xs font-semibold shadow-sm"
                           >
                             Lưu thay đổi
                           </button>
@@ -454,88 +456,98 @@ export const StatsPlannerScreen: React.FC = () => {
                   return (
                     <div
                       key={entry.id}
-                      className={`rounded-2xl p-4 flex items-center justify-between gap-3 ${
+                      className={`rounded-2xl p-4 flex flex-col gap-3 ${
                         isCompleted
                           ? 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm'
                           : 'bg-light-surface-container-low dark:bg-dark-surface-container'
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => void toggleMealPlanStatus(entry.id)}
-                        aria-label={
-                          isCompleted
-                            ? `Đánh dấu ${entry.title} là dự kiến`
-                            : `Đánh dấu ${entry.title} đã nấu xong`
-                        }
-                        title={isCompleted ? 'Chuyển về dự kiến' : 'Đánh dấu đã nấu xong'}
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high shrink-0 transition-colors"
-                      >
-                        <span
-                          className={`material-symbols-outlined text-[22px] ${
+                      <div className="flex items-start gap-3">
+                        <button
+                          type="button"
+                          onClick={() => void toggleMealPlanStatus(entry.id)}
+                          aria-label={
                             isCompleted
-                              ? 'text-light-tertiary dark:text-dark-tertiary material-symbols-filled'
-                              : 'text-light-outline dark:text-dark-outline'
-                          }`}
+                              ? `Đánh dấu ${entry.title} là dự kiến`
+                              : `Đánh dấu ${entry.title} đã nấu xong`
+                          }
+                          title={isCompleted ? 'Chuyển về dự kiến' : 'Đánh dấu đã nấu xong'}
+                          className="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high shrink-0 transition-colors"
                         >
-                          check_circle
-                        </span>
-                      </button>
+                          <span
+                            className={`material-symbols-outlined text-[22px] ${
+                              isCompleted
+                                ? 'text-light-tertiary dark:text-dark-tertiary material-symbols-filled'
+                                : 'text-light-outline dark:text-dark-outline'
+                            }`}
+                          >
+                            check_circle
+                          </span>
+                        </button>
 
-                      <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                        <span
-                          className={`font-label text-[11px] font-semibold ${
-                            isCompleted
-                              ? 'text-light-primary dark:text-dark-primary'
-                              : 'text-light-secondary dark:text-dark-secondary'
-                          }`}
-                        >
-                          {entry.whenLabel}
-                        </span>
-                        <h3
-                          className={`font-title font-bold text-base truncate ${
-                            isCompleted
-                              ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant'
-                              : 'text-light-on-surface dark:text-dark-on-surface'
-                          }`}
-                        >
-                          {entry.title}
-                        </h3>
-                        <span className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                          {entry.metaLabel}
-                        </span>
+                        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                          <span
+                            className={`font-label text-[11px] font-semibold ${
+                              isCompleted
+                                ? 'text-light-primary dark:text-dark-primary'
+                                : 'text-light-secondary dark:text-dark-secondary'
+                            }`}
+                          >
+                            {entry.whenLabel}
+                          </span>
+                          <h3
+                            className={`font-title font-bold text-base leading-snug text-pretty ${
+                              isCompleted
+                                ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                                : 'text-light-on-surface dark:text-dark-on-surface'
+                            }`}
+                          >
+                            {entry.title}
+                          </h3>
+                          <span className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-pretty">
+                            {entry.metaLabel}
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        {isCompleted ? (
-                          <span className="font-label text-xs font-semibold text-light-tertiary dark:text-dark-tertiary px-2">
-                            Đã nấu xong
-                          </span>
-                        ) : (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-light-surface-container/80 dark:border-dark-surface-container-high/60">
+                        <div>
+                          {isCompleted ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high px-3 py-1.5 font-label text-xs font-semibold text-light-tertiary dark:text-dark-tertiary whitespace-nowrap">
+                              <span className="material-symbols-outlined text-[15px] material-symbols-filled">
+                                check_circle
+                              </span>
+                              <span>Đã nấu xong</span>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => navigate('recipe', { recipeId: entry.recipeId })}
+                              className="inline-flex items-center justify-center rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] shadow-sm hover:bg-light-primary-container transition-colors font-label text-xs font-semibold whitespace-nowrap"
+                            >
+                              Nấu ngay
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
-                            onClick={() => navigate('recipe', { recipeId: entry.recipeId })}
-                            className="inline-flex items-center justify-center rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-3.5 py-2 min-h-[38px] shadow-sm hover:bg-light-primary-container transition-colors font-label text-xs font-semibold whitespace-nowrap"
+                            onClick={() => startEditPlan(entry)}
+                            aria-label={`Chỉnh sửa ${entry.title}`}
+                            className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
                           >
-                            Nấu ngay
+                            <span className="material-symbols-outlined text-[18px]">edit</span>
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => startEditPlan(entry)}
-                          aria-label={`Chỉnh sửa ${entry.title}`}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void deleteMealPlan(entry.id)}
-                          aria-label={`Xóa ${entry.title}`}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">delete</span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => void deleteMealPlan(entry.id)}
+                            aria-label={`Xóa ${entry.title}`}
+                            className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );

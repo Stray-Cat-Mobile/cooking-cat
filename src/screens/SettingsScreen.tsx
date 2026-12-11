@@ -301,11 +301,11 @@ export const SettingsScreen: React.FC = () => {
           className="flex flex-col gap-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface">
-              Mèo Bếp AI (Gemini API Key - tuỳ chọn)
+            <h2 className="font-headline font-bold text-lg text-light-on-surface dark:text-dark-on-surface min-w-0">
+              Mèo Bếp AI (Tuỳ chọn)
             </h2>
             <span
-              className={`px-2.5 py-1 rounded-full font-label text-[11px] font-semibold shrink-0 ${
+              className={`px-2.5 py-1 rounded-full font-label text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                 savedGeminiKey
                   ? 'bg-light-tertiary/15 text-light-tertiary dark:bg-dark-tertiary/15 dark:text-dark-tertiary'
                   : 'bg-light-surface-container text-light-on-surface-variant dark:bg-dark-surface-container dark:text-dark-on-surface-variant'
@@ -383,17 +383,17 @@ export const SettingsScreen: React.FC = () => {
           </h2>
 
           <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-4 shadow-sm flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3 py-1">
+            <div className="flex flex-col gap-2 py-1">
               <span className="font-body text-sm text-light-on-surface dark:text-dark-on-surface">
                 Khẩu phần mặc định
               </span>
-              <div className="flex items-center gap-1 bg-light-surface-container-low dark:bg-dark-surface-container rounded-full p-1">
+              <div className="grid grid-cols-3 gap-1.5 bg-light-surface-container-low dark:bg-dark-surface-container rounded-full p-1">
                 {([1, 2, 4] as const).map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => void updateSettings({ defaultServings: n })}
-                    className={`px-3 py-1 rounded-full font-label text-xs font-semibold tabular-nums transition-colors ${
+                    className={`px-3 py-2 min-h-[40px] rounded-full font-label text-xs font-semibold tabular-nums whitespace-nowrap text-center transition-colors ${
                       settings.defaultServings === n
                         ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                         : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'

@@ -21,7 +21,7 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col justify-between p-4 sm:p-6 max-w-[430px] lg:max-w-2xl mx-auto gap-6">
+    <div className="min-h-[100dvh] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col justify-between px-4 sm:px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-[430px] lg:max-w-2xl mx-auto gap-6">
       {/* Onboarding Top Bar */}
       <header className="flex items-center justify-between gap-2">
         <div

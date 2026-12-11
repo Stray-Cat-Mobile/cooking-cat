@@ -385,6 +385,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast]
   );
 
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scroller = document.querySelector<HTMLElement>('[data-scroll-container="true"]');
+    if (scroller) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('[data-scroll-container="true"]')
+        ?.scrollTo({ top: 0 });
+    });
+  }, []);
+
   const navigate = useCallback(
     (next: ScreenId, options?: { recipeId?: string; stepIndex?: number }) => {
       const settingsPatch: Partial<UserSettings> = {};
@@ -403,7 +416,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (prev[prev.length - 1] === next) return prev;
         return [...prev.slice(-10), next];
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTop();
 
       if (Object.keys(settingsPatch).length > 0) {
         void apiClient
@@ -414,7 +427,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           });
       }
     },
-    []
+    [scrollToTop]
   );
 
   const goBack = useCallback(() => {
@@ -422,8 +435,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (prev.length <= 1) return ['home'];
       return prev.slice(0, -1);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    scrollToTop();
+  }, [scrollToTop]);
 
   const setActiveStepIndex = useCallback((idx: number) => {
     const safeIdx = Math.max(0, Math.floor(idx));

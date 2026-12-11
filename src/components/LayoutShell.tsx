@@ -47,18 +47,12 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
         : 'home';
 
   return (
-    <div className="min-h-[100dvh] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface transition-colors duration-200">
+    <div className="h-[100dvh] w-full overflow-hidden bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface transition-colors duration-200">
       {/* iPhone Portrait Mobile Shell */}
-      <div
-        className={`w-full max-w-[430px] mx-auto min-h-[100dvh] bg-light-surface dark:bg-dark-surface flex flex-col relative ${
-          hideBottomNav
-            ? 'pb-[env(safe-area-inset-bottom)]'
-            : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
-        }`}
-      >
-        {/* Sticky Top Bar */}
+      <div className="h-[100dvh] w-full max-w-[430px] mx-auto bg-light-surface dark:bg-dark-surface flex flex-col overflow-hidden relative">
+        {/* Top Bar */}
         {headerVariant === 'main' && (
-          <header className="sticky top-0 z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 flex items-center justify-between gap-2 border-b border-light-surface-container/60 dark:border-dark-surface-container/60">
+          <header className="shrink-0 relative z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between gap-2 border-b border-light-surface-container/60 dark:border-dark-surface-container/60">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -210,7 +204,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
         )}
 
         {headerVariant === 'contextual' && (
-          <header className="sticky top-0 z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 flex items-center justify-between gap-2 border-b border-light-surface-container/60 dark:border-dark-surface-container/60">
+          <header className="shrink-0 relative z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between gap-2 border-b border-light-surface-container/60 dark:border-dark-surface-container/60">
             <button
               type="button"
               onClick={() => {
@@ -218,17 +212,17 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
                 goBack();
               }}
               aria-label="Quay lại"
-              className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform"
+              className="shrink-0 inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform"
             >
               <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
 
-            <div className="flex flex-col items-center min-w-0">
-              <span className="font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
+            <div className="flex flex-col items-center min-w-0 flex-1 text-center px-1">
+              <span className="w-full font-headline font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate">
                 {title}
               </span>
               {subtitle && (
-                <span className="font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary truncate">
+                <span className="w-full font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary truncate">
                   {subtitle}
                 </span>
               )}
@@ -254,14 +248,21 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           </header>
         )}
 
-        {/* Main Body */}
-        <div className="flex-1 flex flex-col min-h-0">{children}</div>
+        {/* Scrollable Main Body */}
+        <div
+          data-scroll-container="true"
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain flex flex-col ${
+            hideBottomNav ? 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' : 'pb-4'
+          }`}
+        >
+          {children}
+        </div>
 
-        {/* Fixed iPhone 3-Tab Bottom Navigation Bar */}
+        {/* Non-overlapping iPhone 3-Tab Bottom Navigation Bar */}
         {!hideBottomNav && (
           <nav
             aria-label="Điều hướng chính"
-            className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] grid grid-cols-3 gap-1.5"
+            className="shrink-0 z-30 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-3 gap-1.5"
           >
             <button
               type="button"
@@ -355,8 +356,8 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           aria-live="polite"
           className={`fixed left-1/2 -translate-x-1/2 z-50 max-w-[min(390px,calc(100vw-2rem))] w-max bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 font-label text-xs font-semibold ${
             hideBottomNav
-              ? 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+              ? 'bottom-[max(1.25rem,env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px] text-light-inverse-primary dark:text-dark-inverse-primary material-symbols-filled shrink-0">

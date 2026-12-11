@@ -148,7 +148,7 @@ export const RecipeDetailScreen: React.FC = () => {
           onClick={() => void toggleFavorite(recipe.id)}
           aria-label="Lưu món yêu thích"
           aria-pressed={isFav}
-          className={`inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm hover:bg-light-surface-container active:scale-95 transition-transform ${
+          className={`shrink-0 inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm hover:bg-light-surface-container active:scale-95 transition-transform ${
             isFav
               ? 'text-light-primary dark:text-dark-primary'
               : 'text-light-on-surface dark:text-dark-on-surface'
@@ -346,14 +346,14 @@ export const RecipeDetailScreen: React.FC = () => {
                       key={step.shortTitle}
                       className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-4 shadow-sm flex flex-col gap-2.5"
                     >
-                      <header className="flex items-center justify-between gap-2">
-                        <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface">
+                      <header className="flex items-center justify-between gap-3">
+                        <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface min-w-0 flex-1">
                           Bước {idx + 1}: {step.shortTitle}
                         </h3>
                         <button
                           type="button"
                           onClick={() => toggleStepTimer(idx)}
-                          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 min-h-[36px] font-label text-xs font-semibold tabular-nums whitespace-nowrap transition-colors ${
+                          className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold tabular-nums whitespace-nowrap transition-colors ${
                             t.finished
                               ? 'bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary'
                               : t.running

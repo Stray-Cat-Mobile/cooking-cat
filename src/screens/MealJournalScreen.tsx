@@ -94,15 +94,15 @@ export const MealJournalScreen: React.FC = () => {
 
   return (
     <LayoutShell headerVariant="contextual" title="Nhật ký bữa ăn" subtitle="">
-      <main className="px-4 lg:px-0 py-2 flex flex-col gap-6">
+      <main className="px-4 py-2 flex flex-col gap-6">
         {/* Journal Header & Filter */}
         <section aria-label="Tổng quan nhật ký" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <h1 className="font-display font-extrabold text-[28px] leading-[34px] text-light-on-surface dark:text-dark-on-surface">
                 Kỷ niệm vào bếp
               </h1>
-              <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+              <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary tabular-nums whitespace-nowrap">
                 {journalEntries.length} bữa
               </span>
             </div>
@@ -110,7 +110,7 @@ export const MealJournalScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowLogForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] shadow-sm font-label text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] shadow-sm font-label text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-[16px]">edit_note</span>
               <span>{showLogForm ? 'Đóng' : 'Ghi nhật ký'}</span>
@@ -243,10 +243,16 @@ export const MealJournalScreen: React.FC = () => {
                   className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-4 shadow-sm flex flex-col gap-3"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-label font-semibold">
-                    <span className="text-light-primary dark:text-dark-primary">
-                      {entry.timeLabel}
-                    </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                      <span className="text-light-primary dark:text-dark-primary">
+                        {entry.timeLabel}
+                      </span>
+                      <span
+                        className="text-light-outline-variant dark:text-dark-outline-variant"
+                        aria-hidden="true"
+                      >
+                        ·
+                      </span>
                       <span
                         className={
                           entry.ratingLabel === 'Ngon xuất sắc'
@@ -256,21 +262,23 @@ export const MealJournalScreen: React.FC = () => {
                       >
                         {entry.ratingLabel}
                       </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => startEdit(entry)}
                         aria-label={`Sửa nhật ký ${entry.title}`}
-                        className="inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                        className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
                       >
-                        <span className="material-symbols-outlined text-[16px]">edit</span>
+                        <span className="material-symbols-outlined text-[18px]">edit</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void deleteJournalEntry(entry.id)}
                         aria-label={`Xóa nhật ký ${entry.title}`}
-                        className="inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
+                        className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/40 transition-colors"
                       >
-                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
                       </button>
                     </div>
                   </div>
@@ -330,13 +338,13 @@ export const MealJournalScreen: React.FC = () => {
                         <button
                           type="button"
                           onClick={cancelEdit}
-                          className="rounded-full px-3.5 py-1.5 font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
+                          className="rounded-full px-3.5 py-2 min-h-[40px] font-label text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low"
                         >
                           Hủy
                         </button>
                         <button
                           type="submit"
-                          className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 font-label text-xs font-semibold shadow-sm"
+                          className="rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 min-h-[40px] font-label text-xs font-semibold shadow-sm"
                         >
                           Lưu
                         </button>

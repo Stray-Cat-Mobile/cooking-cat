@@ -154,12 +154,12 @@ export const SearchScreen: React.FC = () => {
               {filtered.map(({ recipe, matched, total, isFav, isReady }) => (
                 <div
                   key={recipe.id}
-                  className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3"
+                  className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-2.5"
                 >
                   <button
                     type="button"
                     onClick={() => navigate('recipe', { recipeId: recipe.id })}
-                    className="flex items-center gap-3.5 flex-1 min-w-0 text-left group"
+                    className="flex items-center gap-3 flex-1 min-w-0 text-left group"
                   >
                     <SafeImage
                       src={recipe.image}
@@ -167,7 +167,7 @@ export const SearchScreen: React.FC = () => {
                       className="w-16 h-16 rounded-2xl object-cover shrink-0"
                     />
                     <div className="flex flex-col gap-1 flex-1 min-w-0">
-                      <h3 className="font-title font-bold text-base text-light-on-surface dark:text-dark-on-surface truncate group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors">
+                      <h3 className="font-title font-bold text-base leading-snug text-light-on-surface dark:text-dark-on-surface line-clamp-2 group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors">
                         {recipe.title}
                       </h3>
                       <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
@@ -194,7 +194,7 @@ export const SearchScreen: React.FC = () => {
                       onClick={() => void toggleFavorite(recipe.id)}
                       aria-label={isFav ? `Bỏ thích ${recipe.title}` : `Thích ${recipe.title}`}
                       aria-pressed={isFav}
-                      className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                      className={`inline-flex items-center justify-center w-10 h-10 min-w-[40px] min-h-[40px] rounded-full transition-colors ${
                         isFav
                           ? 'text-light-primary dark:text-dark-primary bg-sakura-petal/60'
                           : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container'
@@ -212,7 +212,7 @@ export const SearchScreen: React.FC = () => {
                       type="button"
                       onClick={() => navigate('recipe', { recipeId: recipe.id })}
                       aria-label={`Xem chi tiết ${recipe.title}`}
-                      className="inline-flex items-center justify-center w-8 h-9 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container"
+                      className="inline-flex items-center justify-center w-9 h-10 min-w-[36px] min-h-[40px] rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container"
                     >
                       <span className="material-symbols-outlined text-[20px]">chevron_right</span>
                     </button>
