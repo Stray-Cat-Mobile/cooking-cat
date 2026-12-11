@@ -80,7 +80,8 @@ export const AiAssistantScreen: React.FC = () => {
     setStatusText('Mèo đang suy nghĩ...');
 
     try {
-      const res = await fetch('/api/ai/chat', {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+      const res = await fetch(`${apiBase}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
