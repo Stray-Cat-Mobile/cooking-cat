@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm kiếm &amp; khám phá món ăn — Bếp Mèo Sakura</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6840398449861556===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sakura-petal': '#FFD9DE',
+        'warm-honey': '#F4A261',
+        'light-primary': '#A33251',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C34B69',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#874E59',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFB6C2',
+        'light-on-secondary-container': '#7B444F',
+        'light-tertiary': '#006B2D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00873A',
+        'light-on-tertiary-container': '#F7FFF2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#24191A',
+        'light-surface': '#FFF8F7',
+        'light-surface-dim': '#E9D5D7',
+        'light-surface-bright': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FEE9EB',
+        'light-surface-container-high': '#F8E3E5',
+        'light-surface-container-highest': '#F2DEE0',
+        'light-on-surface': '#24191A',
+        'light-surface-variant': '#FADBDF',
+        'light-on-surface-variant': '#564145',
+        'light-outline': '#897174',
+        'light-outline-variant': '#DCBFC3',
+        'light-inverse-surface': '#3A2D2F',
+        'light-inverse-on-surface': '#FFECEE',
+        'light-inverse-primary': '#FFB2BF',
+        'dark-primary': '#FFB2BF',
+        'dark-on-primary': '#660027',
+        'dark-primary-container': '#E66684',
+        'dark-on-primary-container': '#450018',
+        'dark-secondary': '#FCB3BF',
+        'dark-on-secondary': '#50212C',
+        'dark-secondary-container': '#6E3944',
+        'dark-on-secondary-container': '#ECA5B1',
+        'dark-tertiary': '#6DDD83',
+        'dark-on-tertiary': '#003914',
+        'dark-tertiary-container': '#30A552',
+        'dark-on-tertiary-container': '#00250B',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1B1112',
+        'dark-on-background': '#F2DEE0',
+        'dark-surface': '#1B1112',
+        'dark-surface-dim': '#1B1112',
+        'dark-surface-bright': '#433638',
+        'dark-surface-container-lowest': '#150C0D',
+        'dark-surface-container-low': '#24191A',
+        'dark-surface-container': '#281D1E',
+        'dark-surface-container-high': '#332729',
+        'dark-surface-container-highest': '#3E3233',
+        'dark-on-surface': '#F2DEE0',
+        'dark-surface-variant': '#564145',
+        'dark-on-surface-variant': '#DCBFC3',
+        'dark-outline': '#A48A8E',
+        'dark-outline-variant': '#564145',
+        'dark-inverse-surface': '#F2DEE0',
+        'dark-inverse-on-surface': '#3A2D2F',
+        'dark-inverse-primary': '#A63553',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Nunito:wght@700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-24">
+
+    <!-- Top App Header (same shell) -->
+    <header class="sticky top-0 z-10 bg-light-surface px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-sakura-petal flex items-center justify-center text-light-primary shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">pets</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-tight">Bếp Mèo Sakura</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tìm kiếm công thức</span>
+        </div>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Thông báo bếp" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Search Input & Category Chips -->
+      <section aria-label="Tìm kiếm món ăn" class="flex flex-col gap-gutter-sm">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface">Khám phá món dễ</h1>
+
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-gutter-md pointer-events-none">search</span>
+          <input id="search-input" type="search" placeholder="Tìm món ăn hoặc nguyên liệu..." aria-label="Tìm kiếm món ăn hoặc nguyên liệu" class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary">
+        </div>
+
+        <div id="cat-chips" class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-cat="all" aria-pressed="true" type="button" class="cat-chip inline-flex items-center rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs shadow-sm transition-colors duration-state-change">
+            <span class="font-label text-label-md">Tất cả</span>
+          </button>
+          <button data-cat="trung" aria-pressed="false" type="button" class="cat-chip inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="font-label text-label-md">Món trứng</span>
+          </button>
+          <button data-cat="canh" aria-pressed="false" type="button" class="cat-chip inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="font-label text-label-md">Canh nóng</span>
+          </button>
+          <button data-cat="com" aria-pressed="false" type="button" class="cat-chip inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="font-label text-label-md">Cơm nhanh</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Search Results -->
+      <section aria-label="Kết quả tìm kiếm" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-light-on-surface">Gợi ý cho người mới</h2>
+          <span id="result-count" class="font-label text-label-md text-light-primary tabular-nums">3 món</span>
+        </div>
+
+        <div id="search-results" class="flex flex-col gap-gutter-sm">
+          <!-- Result 1 -->
+          <!-- COMPONENT: card-interactive -->
+          <a href="../recipe-detail/ChiTietCongThuc.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-cat="trung" data-keywords="trung cuon nhat hanh la" class="search-card bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm hover:shadow-md transition-shadow duration-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFd-K3xPUnZ0qfHU_QIgsDBv-Thlqe552CsHtaFIVebbM7cdkqnIcyMA_tHw7wQA5c2mHeFNWDRktUEgSsxMAYRaMP7OGwk6dAzJDVPgcNgxytLlKvGKlsYvOnN0UF-cMxUrRdSIfHNZpWdcYMeXQbRo5fSr0RSCcuD5bMPzSGpuVjNJ04L0BC2gEt9716FIRQacLTCoS2S4tWKqKYsCQqfqSTTvS1GRkNDu4LTBQzbalKeIrnne458w" alt="Trứng cuộn kiểu Nhật" class="w-16 h-16 rounded-md object-cover shrink-0" data-stitch-original-src="5928b74f29de1c84===../../images/dish_tamagoyaki.jpg">
+            <div class="flex flex-col gap-gutter-xs flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Trứng cuộn kiểu Nhật</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">10 phút • 3 bước • Siêu dễ</p>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">chevron_right</span>
+          </a>
+
+          <!-- Result 2 -->
+          <a href="../recipe-detail/ChiTietCongThuc.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-cat="canh trung" data-keywords="canh trung ca chua hanh la" class="search-card bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm hover:shadow-md transition-shadow duration-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDL5qEepNreP5X5ZPiD5qCKpJkbpk9NWfoRiwNnt-aufLk8tDXlzTy2bWk0xUamkSe8cKTzK5-U4VHoizGNtXFdqNT_pfNGnM-UrhgFS5uBjkg65ZK7A3zKU2Ep1IwHlaMxnm-0zRthfg7ae4ZB38m-QOb3oajzswFWrvscKq999jntBPJe9O0rl-FuFFJ5cjCOmTGE9k-l0AGXiccIEVF7HAYGmwZD07bk5rFAI8xsrdGED4oowQWNDw" alt="Canh trứng cà chua" class="w-16 h-16 rounded-md object-cover shrink-0" data-stitch-original-src="1687a8d177d85e45===../../images/dish_tomato_egg.jpg">
+            <div class="flex flex-col gap-gutter-xs flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Canh trứng cà chua</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">12 phút • 3 bước • Siêu dễ</p>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">chevron_right</span>
+          </a>
+
+          <!-- Result 3 -->
+          <a href="../recipe-detail/ChiTietCongThuc.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-cat="com trung" data-keywords="com chien trung hanh com nguoi" class="search-card bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm hover:shadow-md transition-shadow duration-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdzb_8MO7gsWzXNd5nkNJJeigl3r-BnCCydL1jlJ-5reWVQBh_U3z_SVWY2_BVRMUVV0tIyccMCaNLjYqwBcreXnH4RQ-UP_RrCPi3XtNc740Jc8Psa9467EkNcOLXlICbOlDL0AvTXvdZXQnF5RNyL9jIMCNwj-T023_Gls5L7RFFkdbPy8-fGMqTCfvKkoFu7Q9rvUg-9LTVKP52se3A5jaDqSo-2M6aAsLjfQCF-fmOmMqZ0iOX" alt="Cơm chiên trứng hành" class="w-16 h-16 rounded-md object-cover shrink-0" data-stitch-original-src="572fcd14364d300c===../../images/dish_fried_rice.jpg">
+            <div class="flex flex-col gap-gutter-xs flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Cơm chiên trứng hành</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">15 phút • 3 bước • Dễ làm</p>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">chevron_right</span>
+          </a>
+        </div>
+
+        <p id="empty-state" class="hidden font-body text-body-md text-light-on-surface-variant text-center py-gutter-lg text-pretty">
+          Mèo chưa tìm thấy món này, bạn thử từ khóa khác như &#34;trứng&#34; hoặc &#34;cơm&#34; nhé!
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (verbatim shell parity) -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-3 gap-gutter-xs">
+      <a href="../home-suggestions/TrangChuGoiYMon.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md bg-light-surface-container-low text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">skillet</span>
+        <span class="font-label text-label-sm">Gợi ý</span>
+      </a>
+      <a href="../basic-skills/KyNangCoBan.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">menu_book</span>
+        <span class="font-label text-label-sm">Học nấu</span>
+      </a>
+      <a href="../menu-stats/ThucDonVaThongKe.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">bar_chart</span>
+        <span class="font-label text-label-sm">Thống kê</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('search-input');
+      const chips = document.querySelectorAll('.cat-chip');
+      const cards = document.querySelectorAll('.search-card');
+      const countEl = document.getElementById('result-count');
+      const emptyEl = document.getElementById('empty-state');
+      let activeCat = 'all';
+
+      function filterResults() {
+        const q = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const cats = (card.dataset.cat || '').split(' ');
+          const text = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+          const matchCat = activeCat === 'all' || cats.includes(activeCat);
+          const matchQuery = !q || text.includes(q);
+          if (matchCat && matchQuery) {
+            card.classList.remove('hidden');
+            visible += 1;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+        countEl.textContent = `${visible} món`;
+        emptyEl.classList.toggle('hidden', visible > 0);
+      }
+
+      searchInput.addEventListener('input', filterResults);
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chips.forEach((c) => {
+            c.setAttribute('aria-pressed', 'false');
+            c.className = 'cat-chip inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs hover:bg-light-surface-container-low transition-colors duration-state-change';
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          chip.className = 'cat-chip inline-flex items-center rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs shadow-sm transition-colors duration-state-change';
+          activeCat = chip.dataset.cat;
+          filterResults();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trợ lý AI Mèo Bếp (Gemini &amp; Voice) — Bếp Mèo Sakura</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6840398449861556===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sakura-petal': '#FFD9DE',
+        'warm-honey': '#F4A261',
+        'light-primary': '#A33251',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C34B69',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#874E59',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFB6C2',
+        'light-on-secondary-container': '#7B444F',
+        'light-tertiary': '#006B2D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00873A',
+        'light-on-tertiary-container': '#F7FFF2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#24191A',
+        'light-surface': '#FFF8F7',
+        'light-surface-dim': '#E9D5D7',
+        'light-surface-bright': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FEE9EB',
+        'light-surface-container-high': '#F8E3E5',
+        'light-surface-container-highest': '#F2DEE0',
+        'light-on-surface': '#24191A',
+        'light-surface-variant': '#FADBDF',
+        'light-on-surface-variant': '#564145',
+        'light-outline': '#897174',
+        'light-outline-variant': '#DCBFC3',
+        'light-inverse-surface': '#3A2D2F',
+        'light-inverse-on-surface': '#FFECEE',
+        'light-inverse-primary': '#FFB2BF',
+        'dark-primary': '#FFB2BF',
+        'dark-on-primary': '#660027',
+        'dark-primary-container': '#E66684',
+        'dark-on-primary-container': '#450018',
+        'dark-secondary': '#FCB3BF',
+        'dark-on-secondary': '#50212C',
+        'dark-secondary-container': '#6E3944',
+        'dark-on-secondary-container': '#ECA5B1',
+        'dark-tertiary': '#6DDD83',
+        'dark-on-tertiary': '#003914',
+        'dark-tertiary-container': '#30A552',
+        'dark-on-tertiary-container': '#00250B',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1B1112',
+        'dark-on-background': '#F2DEE0',
+        'dark-surface': '#1B1112',
+        'dark-surface-dim': '#1B1112',
+        'dark-surface-bright': '#433638',
+        'dark-surface-container-lowest': '#150C0D',
+        'dark-surface-container-low': '#24191A',
+        'dark-surface-container': '#281D1E',
+        'dark-surface-container-high': '#332729',
+        'dark-surface-container-highest': '#3E3233',
+        'dark-on-surface': '#F2DEE0',
+        'dark-surface-variant': '#564145',
+        'dark-on-surface-variant': '#DCBFC3',
+        'dark-outline': '#A48A8E',
+        'dark-outline-variant': '#564145',
+        'dark-inverse-surface': '#F2DEE0',
+        'dark-inverse-on-surface': '#3A2D2F',
+        'dark-inverse-primary': '#A63553',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;family=Nunito:wght@700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-24">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-10 bg-light-surface px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm border-b border-light-surface-container">
+      <a href="../cooking-mode/CheDoNauTungBuoc.html" aria-label="Quay lại chế độ nấu" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+
+      <div class="flex flex-col items-center">
+        <span class="font-headline text-title-md text-light-on-surface">Trợ lý Mèo AI</span>
+        <span id="gemini-status" class="font-label text-label-sm text-light-tertiary">Sẵn sàng nghe &amp; đọc</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button id="voice-out-toggle" type="button" aria-pressed="true" aria-label="Bật tắt giọng đọc câu trả lời" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change">
+          <span id="voice-out-icon" class="material-symbols-outlined text-[20px]">volume_up</span>
+        </button>
+        <button id="api-settings-toggle" type="button" aria-label="Cài đặt Gemini API Key" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">key</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Gemini API Key Bar -->
+    <section id="api-key-panel" aria-label="Cấu hình Gemini API" class="hidden px-page-margin pt-gutter-sm">
+      <div class="bg-light-surface-container-low rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-md text-light-on-surface">Kết nối Gemini API (tùy chọn)</span>
+        <div class="flex items-center gap-gutter-xs">
+          <input id="gemini-key-input" type="password" placeholder="Dán Gemini API key của bạn..." aria-label="Gemini API key" class="flex-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary">
+          <button id="save-key-btn" type="button" class="rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-md shadow-sm">
+            Lưu
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+          Nếu chưa nhập key, Mèo AI vẫn trả lời bằng kho mẹo nấu ăn nhanh có sẵn.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Quick Starter Prompts -->
+      <section aria-label="Câu hỏi gợi ý nhanh" class="flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" class="quick-q rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-light-surface-container-low">
+          Thiếu hành lá thay bằng gì?
+        </button>
+        <button type="button" class="quick-q rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-light-surface-container-low">
+          Trứng cuộn bị rách làm sao?
+        </button>
+        <button type="button" class="quick-q rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-sm hover:bg-light-surface-container-low">
+          Đọc lại bước đang nấu
+        </button>
+      </section>
+
+      <!-- Chat Messages -->
+      <section id="chat-log" aria-label="Hội thoại với Mèo AI" class="flex flex-col gap-gutter-md">
+        <!-- Bot Welcome -->
+        <div class="flex items-start gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXxu3NDlUjrO1brpX400BAWJE_eqnOyEti5P1iP0ASx_Elmq8lEdO-YGOYRbfTwPDOqie16YzEXu2uLLk-1lSZUR1myQclDZE8OaG-cNmpzfhujdBRIEvFFxLLQoCilO7sScbITBkLM1FgelGYfqDuxHTS3u4A0_1q1jPz9-28DDX--GrI1wIq9bhGAJiF8GIftDKuC-37bhVXmS7w3BlmFSsRsX-nGcDo_4vOYeazP9CxLzgiLcq0RQ" alt="Mèo đầu bếp Sakura" class="w-10 h-10 rounded-full object-cover shrink-0 border border-light-surface-container-lowest shadow-sm" data-stitch-original-src="6859ece5d6284b02===../../images/cat_chef_mascot.jpg">
+          <div class="bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-xs max-w-[82%]">
+            <span class="font-label text-label-sm text-light-primary">Mèo Bếp AI</span>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">
+              Meo! Bạn cứ bấm micro để hỏi bằng giọng nói khi tay đang bận nấu nhé, mình sẽ trả lời và đọc to lại cho bạn nghe!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voice & Text Composer -->
+      <section aria-label="Gửi câu hỏi bằng giọng nói hoặc chữ" class="mt-auto pt-gutter-sm flex items-center gap-gutter-xs">
+        <button id="mic-btn" type="button" aria-label="Nói câu hỏi bằng giọng nói" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-sakura-petal text-light-primary shadow-sm hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change shrink-0">
+          <span id="mic-icon" class="material-symbols-outlined text-[22px]">mic</span>
+        </button>
+
+        <input id="chat-input" type="text" placeholder="Hỏi Mèo Bếp hoặc bấm micro..." aria-label="Nhập câu hỏi nấu ăn" class="flex-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary">
+
+        <!-- COMPONENT: button-icon -->
+        <button id="send-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Gửi câu hỏi" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (verbatim shell parity) -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-3 gap-gutter-xs">
+      <a href="../home-suggestions/TrangChuGoiYMon.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">skillet</span>
+        <span class="font-label text-label-sm">Gợi ý</span>
+      </a>
+      <a href="../basic-skills/KyNangCoBan.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md bg-light-surface-container-low text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">menu_book</span>
+        <span class="font-label text-label-sm">Học nấu</span>
+      </a>
+      <a href="../menu-stats/ThucDonVaThongKe.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">bar_chart</span>
+        <span class="font-label text-label-sm">Thống kê</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script data-stitch-original-script="6859ece5d6284b02===../../images/cat_chef_mascot.jpg">
+    (function () {
+      const chatLog = document.getElementById('chat-log');
+      const chatInput = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('send-btn');
+      const micBtn = document.getElementById('mic-btn');
+      const voiceOutToggle = document.getElementById('voice-out-toggle');
+      const voiceOutIcon = document.getElementById('voice-out-icon');
+      const apiToggle = document.getElementById('api-settings-toggle');
+      const apiPanel = document.getElementById('api-key-panel');
+      const keyInput = document.getElementById('gemini-key-input');
+      const saveKeyBtn = document.getElementById('save-key-btn');
+      const statusEl = document.getElementById('gemini-status');
+
+      let voiceEnabled = true;
+      let geminiKey = '';
+
+      try {
+        geminiKey = localStorage.getItem('bep_meo_gemini_key') || '';
+        if (geminiKey) {
+          keyInput.value = geminiKey;
+          statusEl.textContent = 'Đã kết nối Gemini API';
+        }
+      } catch (e) {}
+
+      function speakVi(text) {
+        if (!voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'vi-VN';
+          utter.rate = 0.98;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function appendMessage(role, text) {
+        const wrap = document.createElement('div');
+        if (role === 'user') {
+          wrap.className = 'flex justify-end';
+          const bubble = document.createElement('div');
+          bubble.className = 'bg-light-primary text-light-on-primary rounded-lg px-gutter-md py-gutter-sm shadow-sm max-w-[82%] font-body text-body-md text-pretty';
+          bubble.textContent = text;
+          wrap.appendChild(bubble);
+        } else {
+          wrap.className = 'flex items-start gap-gutter-sm';
+          wrap.innerHTML = `
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXxu3NDlUjrO1brpX400BAWJE_eqnOyEti5P1iP0ASx_Elmq8lEdO-YGOYRbfTwPDOqie16YzEXu2uLLk-1lSZUR1myQclDZE8OaG-cNmpzfhujdBRIEvFFxLLQoCilO7sScbITBkLM1FgelGYfqDuxHTS3u4A0_1q1jPz9-28DDX--GrI1wIq9bhGAJiF8GIftDKuC-37bhVXmS7w3BlmFSsRsX-nGcDo_4vOYeazP9CxLzgiLcq0RQ" alt="Mèo đầu bếp" class="w-10 h-10 rounded-full object-cover shrink-0 border border-light-surface-container-lowest shadow-sm" />
+            <div class="bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-xs max-w-[82%]">
+              <span class="font-label text-label-sm text-light-primary">Mèo Bếp AI</span>
+              <p class="bot-text font-body text-body-md text-light-on-surface text-pretty"></p>
+            </div>
+          `;
+          wrap.querySelector('.bot-text').textContent = text;
+        }
+        chatLog.appendChild(wrap);
+      }
+
+      function localFallbackAnswer(q) {
+        const lower = q.toLowerCase();
+        if (lower.includes('hành')) {
+          return 'Nếu thiếu hành lá, bạn có thể thay bằng hành tây thái nhỏ, lá tỏi hoặc bỏ qua cũng vẫn thơm ngon nhé!';
+        }
+        if (lower.includes('rách')) {
+          return 'Trứng cuộn bị rách là do lửa hơi lớn hoặc trứng còn ướt. Bạn hạ lửa thật nhỏ, đợi mặt trứng hơi se rồi dùng thìa dồn nhẹ lại là đẹp ngay!';
+        }
+        if (lower.includes('đọc')) {
+          return 'Bước hiện tại: Làm nóng chảo với chút dầu ăn ở lửa nhỏ, đổ một phần ba bát trứng vào và nghiêng chảo cho trứng dàn mỏng đều.';
+        }
+        return 'Mẹo nhanh cho bạn: Giữ lửa nhỏ vừa, nêm nhẹ tay trước rồi nếm lại sau. Nếu cần AI trả lời mọi câu hỏi, bạn hãy bấm biểu tượng chìa khóa ở góc trên để dán Gemini API key nhé!';
+      }
+
+      async function askGemini(question) {
+        if (!geminiKey) {
+          const reply = localFallbackAnswer(question);
+          appendMessage('bot', reply);
+          speakVi(reply);
+          return;
+        }
+
+        statusEl.textContent = 'Mèo đang suy nghĩ...';
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `Bạn là Mèo Bếp Sakura dễ thương, trả lời ngắn gọn tối đa 2-3 câu bằng tiếng Việt thật đơn giản cho người mới tập nấu ăn. Câu hỏi: ${question}`
+                  }]
+                }]
+              })
+            }
+          );
+          const data = await res.json();
+          const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || localFallbackAnswer(question);
+          statusEl.textContent = 'Đã kết nối Gemini API';
+          appendMessage('bot', answer);
+          speakVi(answer);
+        } catch (err) {
+          statusEl.textContent = 'Lỗi kết nối, dùng mẹo có sẵn';
+          const fallback = localFallbackAnswer(question);
+          appendMessage('bot', fallback);
+          speakVi(fallback);
+        }
+      }
+
+      function handleSend() {
+        const q = chatInput.value.trim();
+        if (!q) return;
+        appendMessage('user', q);
+        chatInput.value = '';
+        askGemini(q);
+      }
+
+      sendBtn.addEventListener('click', handleSend);
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSend();
+      });
+
+      document.querySelectorAll('.quick-q').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const q = btn.textContent.trim();
+          appendMessage('user', q);
+          askGemini(q);
+        });
+      });
+
+      voiceOutToggle.addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        voiceOutToggle.setAttribute('aria-pressed', String(voiceEnabled));
+        voiceOutIcon.textContent = voiceEnabled ? 'volume_up' : 'volume_off';
+        if (!voiceEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      apiToggle.addEventListener('click', () => {
+        apiPanel.classList.toggle('hidden');
+      });
+
+      saveKeyBtn.addEventListener('click', () => {
+        geminiKey = keyInput.value.trim();
+        try {
+          localStorage.setItem('bep_meo_gemini_key', geminiKey);
+        } catch (e) {}
+        statusEl.textContent = geminiKey ? 'Đã kết nối Gemini API' : 'Sẵn sàng nghe & đọc';
+        apiPanel.classList.add('hidden');
+      });
+
+      micBtn.addEventListener('click', () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          appendMessage('bot', 'Trình duyệt này chưa hỗ trợ thu âm giọng nói trực tiếp, bạn gõ câu hỏi giúp Mèo nhé!');
+          return;
+        }
+        const rec = new SpeechRec();
+        rec.lang = 'vi-VN';
+        rec.interimResults = false;
+        statusEl.textContent = 'Đang nghe bạn nói...';
+        rec.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          statusEl.textContent = geminiKey ? 'Đã kết nối Gemini API' : 'Sẵn sàng nghe & đọc';
+          appendMessage('user', transcript);
+          askGemini(transcript);
+        };
+        rec.onerror = () => {
+          statusEl.textContent = 'Không nghe rõ, thử lại nhé';
+        };
+        rec.start();
+      });
+    })();
+  </script>
+
+
+</body></html>

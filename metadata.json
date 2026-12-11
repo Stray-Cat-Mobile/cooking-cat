@@ -1,0 +1,6 @@
+{
+  "name": "Bếp Mèo Sakura",
+  "description": "Ứng dụng học nấu ăn đơn giản từ nguyên liệu sẵn có trong tủ lạnh, kèm trợ lý Mèo Bếp AI, hẹn giờ từng bước, thực đơn tuần và nhật ký cơm nhà.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
