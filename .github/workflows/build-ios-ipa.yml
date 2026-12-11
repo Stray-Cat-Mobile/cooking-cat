@@ -1,0 +1,124 @@
+name: Build iOS IPA (iOS 16+ arm64)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: 'App marketing version (CFBundleShortVersionString)'
+        required: false
+        default: '1.0.0'
+        type: string
+      api_base_url:
+        description: 'Optional backend URL for Mèo Bếp AI (e.g. https://your-server.example.com)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  build-ios-ipa:
+    name: Build Unsigned IPA (iOS 16.0+ arm64)
+    runs-on: macos-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install web dependencies
+        run: npm install
+
+      - name: Build web bundle for iOS 16 Safari
+        env:
+          VITE_API_BASE_URL: ${{ inputs.api_base_url || vars.VITE_API_BASE_URL || '' }}
+        run: |
+          npm run build
+          test -f dist/index.html
+          test -d dist/src/assets/images
+
+      - name: Sync web bundle into iOS target
+        run: |
+          rm -rf ios/App/WebBundle
+          cp -R dist ios/App/WebBundle
+          test -f ios/App/WebBundle/index.html
+
+      - name: Generate Xcode project with XcodeGen
+        run: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios
+          xcodegen generate
+          xcodebuild -version
+          xcodebuild -list -project CookingCat.xcodeproj
+
+      - name: Archive unsigned arm64 iOS app
+        env:
+          APP_VERSION: ${{ inputs.app_version || '1.0.0' }}
+        run: |
+          xcodebuild archive \
+            -project ios/CookingCat.xcodeproj \
+            -scheme CookingCat \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/CookingCat.xcarchive" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ENABLE_BITCODE=NO
+
+      - name: Package IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/CookingCat.xcarchive/Products/Applications/CookingCat.app"
+          test -d "$APP_PATH"
+          rm -rf "$RUNNER_TEMP/Payload"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/Payload/CookingCat.app"
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          (cd "$RUNNER_TEMP" && zip -qry "$GITHUB_WORKSPACE/output/BepMeoSakura-iOS16-arm64.ipa" Payload)
+
+      - name: Verify IPA integrity and iOS 16.1.1 XS Max compatibility
+        run: |
+          APP_DIR="$RUNNER_TEMP/Payload/CookingCat.app"
+          IPA_PATH="$GITHUB_WORKSPACE/output/BepMeoSakura-iOS16-arm64.ipa"
+
+          file "$APP_DIR/CookingCat"
+          file "$APP_DIR/CookingCat" | grep -q "arm64"
+
+          plutil -lint "$APP_DIR/Info.plist"
+
+          MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_DIR/Info.plist")
+          echo "MinimumOSVersion=$MIN_OS"
+          test "$MIN_OS" = "16.0"
+
+          LAUNCH_SB=$(/usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$APP_DIR/Info.plist")
+          echo "UILaunchStoryboardName=$LAUNCH_SB"
+          test "$LAUNCH_SB" = "LaunchScreen"
+
+          test -f "$APP_DIR/WebBundle/index.html"
+          test -d "$APP_DIR/WebBundle/src/assets/images"
+
+          unzip -tq "$IPA_PATH"
+          ls -lh "$IPA_PATH"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BepMeoSakura-iOS16-arm64-ipa
+          path: output/BepMeoSakura-iOS16-arm64.ipa
+          retention-days: 30
